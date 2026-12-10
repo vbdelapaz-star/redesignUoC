@@ -1,0 +1,2839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redesign a Unit of Competency | TVET Curriculum Innovation Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- PDF.js for Client-Side PDF Parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- html2pdf.js for Direct PDF Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- SheetJS (xlsx) for Spreadsheet Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef4ff',
+              100: '#d9e6ff',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              800: '#1e3a8a',
+              900: '#0f172a',
+            },
+            teal: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              600: '#0d9488',
+              700: '#0f766e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printable-blueprint-area, #printable-blueprint-area * { visibility: visible; }
+      #printable-blueprint-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+      @page { size: A4 portrait; margin: 14mm; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 0: PDF UPLOAD & INGESTION GATE (MANDATORY WORKSHOP ENTRY)         -->
+  <!-- ===================================================================== -->
+  <div id="pdf-gate-screen" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 text-white p-6 md:p-12">
+    <header class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-teal-300">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-teal-300">TVET Curriculum Innovation Lab</span>
+          <h1 class="text-lg font-bold tracking-tight text-white">Redesign a Unit of Competency</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="gate-saved-badge" class="hidden text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Local Session Detected
+        </span>
+        <button id="resume-session-btn" onclick="resumeSavedSession()" class="hidden text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-2 rounded-lg transition flex items-center gap-2">
+          <i data-lucide="arrow-right-circle" class="w-4 h-4 text-teal-300"></i>
+          Resume Saved Workspace
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto my-auto py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Column: Pedagogical Context -->
+      <div class="lg:col-span-6 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-brand-100">
+          <i data-lucide="compass" class="w-3.5 h-3.5 text-teal-300"></i>
+          TESDA TM Level II &bull; Backward Design &bull; Design Thinking
+        </div>
+        <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
+          From Competency Standards to <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-sky-300">Innovative Learning Design</span>
+        </h2>
+        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+          Begin the workshop by uploading your <strong>One-Page Program Problem Statement PDF</strong>. The system parses your competency gap findings, target learners, and flexible delivery parameters to initialize your team's Backward Design &amp; Storyboarding workspace.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
+            <div class="text-teal-300 font-bold text-xs uppercase tracking-wider mb-1">1. Design Thinking</div>
+            <p class="text-xs text-slate-300">Empathize, Define, Ideate &amp; Storyboard learning journeys in breakout teams.</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
+            <div class="text-sky-300 font-bold text-xs uppercase tracking-wider mb-1">2. Backward Design</div>
+            <p class="text-xs text-slate-300">Align Learning Outcomes, Activity Flows &amp; Competency Assessments.</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3.5">
+            <div class="text-amber-300 font-bold text-xs uppercase tracking-wider mb-1">3. AI + Human QA</div>
+            <p class="text-xs text-slate-300">AI rubric diagnostics paired with mandatory Lead Assessor sign-off.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Upload Dropzone Card -->
+      <div class="lg:col-span-6">
+        <div class="bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200/80 p-6 md:p-8 space-y-6">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Step 1: Mandatory Input</span>
+              <h3 class="text-xl font-bold text-slate-900 mt-0.5">Upload Problem Statement PDF</h3>
+            </div>
+            <span class="px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-100 text-slate-600">PDF Only</span>
+          </div>
+
+          <!-- Drag & Drop Zone -->
+          <div id="drop-zone"
+               class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/80 hover:bg-brand-50/40 rounded-xl p-8 text-center transition cursor-pointer group"
+               onclick="document.getElementById('pdf-file-input').click()">
+            <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" class="hidden" onchange="handlePdfFileSelect(event)" />
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-100 text-brand-600 group-hover:scale-105 transition flex items-center justify-center mb-4">
+              <i data-lucide="file-up" class="w-7 h-7"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-800">Click to upload or drag &amp; drop your PDF</p>
+            <p class="text-xs text-slate-500 mt-1">Supports standard TVET One-Page Program Problem Statement briefs</p>
+            <div id="pdf-parse-status" class="hidden mt-4 text-xs font-medium text-brand-700 bg-brand-50 border border-brand-200 rounded-lg py-2 px-3">
+              Extracting competency brief metadata...
+            </div>
+          </div>
+
+          <div class="relative flex items-center justify-center">
+            <div class="border-t border-slate-200 w-full"></div>
+            <span class="bg-white px-3 text-xs font-medium text-slate-400 uppercase tracking-wider">or</span>
+            <div class="border-t border-slate-200 w-full"></div>
+          </div>
+
+          <!-- Start Blank Canvas Option (No Pre-Populated PDF Data) -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-700 bg-slate-200/80 px-2 py-0.5 rounded">Manual Entry</span>
+                <span class="text-xs font-semibold text-slate-700">No PDF Ready Yet?</span>
+              </div>
+              <p class="text-xs text-slate-500">Initialize an empty workshop workspace and key in your program problem statement manually.</p>
+            </div>
+            <button onclick="initializeBlankWorkspace()"
+                    class="w-full sm:w-auto shrink-0 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="file-plus-2" class="w-4 h-4 text-teal-400"></i>
+              Start Blank Canvas
+            </button>
+          </div>
+
+          <p class="text-[11px] text-slate-400 text-center flex items-center justify-center gap-1.5">
+            <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i>
+            100% Client-Side Storage &bull; Data stays securely in your browser's LocalStorage
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2 border-t border-white/10 pt-4">
+      <span>Aligned with TESDA Training Regulations (TR) &amp; Trainers Methodology (TM) Level II</span>
+      <span>GitHub Pages Static Architecture &bull; Offline-First Ready</span>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION SHELL (HIDDEN UNTIL PDF INGESTED OR RESUMED)          -->
+  <!-- ===================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 lg:px-6 h-16 flex items-center justify-between gap-4 no-print">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-brand-700 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-none">Redesign a Unit of Competency</h1>
+              <span id="header-unit-badge" class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-brand-50 text-brand-700 border border-brand-200">NEW-UNIT</span>
+            </div>
+            <p id="header-unit-title" class="text-xs text-slate-500 truncate max-w-[200px] sm:max-w-md mt-0.5">Untitled Competency Unit</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Active User Role, QA Pill, Save Status, Upload New PDF -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- QA Status Badge -->
+        <div id="header-qa-pill" onclick="switchTab('qa-review')" class="cursor-pointer hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span>Pending Human QA</span>
+        </div>
+
+        <!-- Active Participant Switcher -->
+        <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5">
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-slate-500"></i>
+          <select id="active-user-select" onchange="switchActiveUser(this.value)" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer max-w-[130px] sm:max-w-[180px]">
+          </select>
+        </div>
+
+        <button onclick="returnToPdfGate()" title="Upload New PDF / Switch Brief" class="p-2 text-slate-600 hover:text-brand-700 hover:bg-slate-100 rounded-lg border border-slate-200 transition flex items-center gap-1.5 text-xs font-medium">
+          <i data-lucide="file-up" class="w-4 h-4"></i>
+          <span class="hidden xl:inline">Upload PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex relative">
+      <!-- Sidebar Navigation -->
+      <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col justify-between no-print">
+        <div class="p-4 space-y-6 overflow-y-auto">
+          <!-- Workshop Phase Progress -->
+          <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3.5">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-200">Blueprint Readiness</span>
+              <span id="sidebar-readiness-pct" class="font-bold text-teal-400">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+              <div id="sidebar-readiness-bar" class="h-full bg-gradient-to-r from-teal-400 to-brand-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="sidebar-readiness-hint" class="text-[11px] text-slate-400 mt-2">Upload or enter Problem Brief to begin</p>
+          </div>
+
+          <!-- Navigation Links -->
+          <nav class="space-y-1">
+            <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">1. Discovery &amp; Ideation</div>
+            <button data-tab="brief" onclick="switchTab('brief')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2.5"><i data-lucide="file-text" class="w-4 h-4"></i> Problem Brief &amp; PDF</span>
+              <span id="badge-brief" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">0</span>
+            </button>
+            <button data-tab="storyboard" onclick="switchTab('storyboard')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2.5"><i data-lucide="kanban" class="w-4 h-4"></i> Ideation &amp; Storyboard</span>
+              <span id="badge-storyboard" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">0</span>
+            </button>
+
+            <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">2. Backward Design</div>
+            <button data-tab="outcomes" onclick="switchTab('outcomes')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2.5"><i data-lucide="target" class="w-4 h-4"></i> Learning Outcomes</span>
+              <span id="badge-outcomes" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">0</span>
+            </button>
+            <button data-tab="activities" onclick="switchTab('activities')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2.5"><i data-lucide="git-merge" class="w-4 h-4"></i> Activity Flow (TM II)</span>
+              <span id="badge-activities" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">0</span>
+            </button>
+            <button data-tab="assessment" onclick="switchTab('assessment')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2.5"><i data-lucide="check-square" class="w-4 h-4"></i> Assessment Matrix</span>
+              <span id="badge-assessment" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">0</span>
+            </button>
+
+            <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">3. Quality &amp; Deliverables</div>
+            <button data-tab="qa-review" onclick="switchTab('qa-review')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2.5"><i data-lucide="sparkles" class="w-4 h-4"></i> AI Eval &amp; Human QA</span>
+              <span id="badge-qa" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Pending</span>
+            </button>
+            <button data-tab="blueprint" onclick="switchTab('blueprint')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2.5"><i data-lucide="printer" class="w-4 h-4"></i> Blueprint &amp; Export</span>
+            </button>
+
+            <div class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">4. Governance</div>
+            <button data-tab="users" onclick="switchTab('users')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2.5"><i data-lucide="users" class="w-4 h-4"></i> User Management</span>
+              <span id="badge-users" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">0</span>
+            </button>
+            <button data-tab="admin" onclick="switchTab('admin')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition">
+              <span class="flex items-center gap-2.5"><i data-lucide="sliders" class="w-4 h-4"></i> System Admin</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Bottom LocalStorage Info -->
+        <div class="p-4 border-t border-slate-800 text-[11px] text-slate-400 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-1.5 text-emerald-400 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Auto-Saved Locally
+            </span>
+            <span id="last-saved-time">Just now</span>
+          </div>
+          <button onclick="exportJsonBackup()" class="w-full py-1.5 px-2.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup JSON State
+          </button>
+        </div>
+      </aside>
+
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden no-print"></div>
+
+      <!-- Main Workspace Content Container -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto overflow-x-hidden">
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: PROBLEM BRIEF & PDF INGESTION                            -->
+        <!-- =============================================================== -->
+        <section id="tab-brief" class="tab-panel space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Design Thinking: Empathize &amp; Define</span>
+              <h2 class="text-2xl font-bold text-slate-900">Program Problem Statement &amp; Competency Brief</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Manage parsed PDF briefs, create new unit redesign scopes, or edit industry gap parameters.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openBriefModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> New Problem Brief
+              </button>
+            </div>
+          </div>
+
+          <!-- Saved Problem Briefs Selector Cards (CRUD) -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Workspace Unit Briefs (Select Active Unit)</h3>
+              <span class="text-xs text-slate-400">Click a brief to load its Blueprint</span>
+            </div>
+            <div id="briefs-list-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Active Brief Structured View & Inline Editor -->
+          <div id="active-brief-detail" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left 2 Columns: 6-Part TVET Problem Statement -->
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="bg-slate-900 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span id="brief-code-display" class="text-xs font-mono text-teal-300 font-bold">UNIT-001</span>
+                  <h3 id="brief-title-display" class="text-lg font-bold mt-0.5">Untitled Unit of Competency</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="editActiveBrief()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+                    <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit Brief
+                  </button>
+                </div>
+              </div>
+              <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-xs font-bold uppercase tracking-wider text-brand-700 mb-1">1. Core Problem Statement</div>
+                  <p id="brief-problem-display" class="text-slate-700 leading-relaxed text-xs sm:text-sm"></p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-xs font-bold uppercase tracking-wider text-brand-700 mb-1">2. Target Learners &amp; Accessibility</div>
+                  <p id="brief-learners-display" class="text-slate-700 leading-relaxed text-xs sm:text-sm"></p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-xs font-bold uppercase tracking-wider text-brand-700 mb-1">3. Industry &amp; Future-of-Work Drivers</div>
+                  <p id="brief-drivers-display" class="text-slate-700 leading-relaxed text-xs sm:text-sm"></p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-xs font-bold uppercase tracking-wider text-brand-700 mb-1">4. Proposed TVET Innovation &amp; Delivery</div>
+                  <p id="brief-innovation-display" class="text-slate-700 leading-relaxed text-xs sm:text-sm"></p>
+                </div>
+                <div class="p-4 rounded-xl bg-teal-50/60 border border-teal-200/80">
+                  <div class="text-xs font-bold uppercase tracking-wider text-teal-800 mb-1">5. Linked Innovation Opportunities</div>
+                  <p id="brief-opportunities-display" class="text-slate-700 leading-relaxed text-xs sm:text-sm"></p>
+                </div>
+                <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80">
+                  <div class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1">6. Expected Measurable Outcomes</div>
+                  <p id="brief-outcomes-display" class="text-slate-700 leading-relaxed text-xs sm:text-sm"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Raw PDF Extract & Empathy Persona Card -->
+            <div class="space-y-6">
+              <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="user-circle" class="w-4 h-4 text-teal-600"></i> Learner Empathy Persona
+                  </h4>
+                  <button onclick="openPersonaModal()" class="text-xs font-semibold text-brand-600 hover:underline">Edit</button>
+                </div>
+                <div class="p-3.5 rounded-lg bg-teal-50/50 border border-teal-100 space-y-2 text-xs">
+                  <div><span class="font-bold text-slate-700">Persona:</span> <span id="persona-name-display" class="text-slate-600">Not defined yet</span></div>
+                  <div><span class="font-bold text-slate-700">Pain Points:</span> <span id="persona-pains-display" class="text-slate-600">Click Edit to define trainee barriers</span></div>
+                  <div><span class="font-bold text-slate-700">Field Reality:</span> <span id="persona-context-display" class="text-slate-600">Click Edit to define equipment &amp; access reality</span></div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="file-code" class="w-4 h-4 text-slate-500"></i> Source PDF Extract Log
+                  </h4>
+                  <span id="pdf-source-filename" class="text-[11px] font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-600">No PDF Uploaded</span>
+                </div>
+                <pre id="raw-pdf-text-display" class="text-[11px] font-mono bg-slate-900 text-slate-300 p-3.5 rounded-lg max-h-60 overflow-y-auto whitespace-pre-wrap leading-relaxed">No PDF document uploaded yet. Use the Upload PDF button or enter your Problem Statement manually.</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: BREAKOUT IDEATION & STORYBOARDING                        -->
+        <!-- =============================================================== -->
+        <section id="tab-storyboard" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Workshop Process: Breakout Teams</span>
+              <h2 class="text-2xl font-bold text-slate-900">Design Thinking Ideation &amp; Learning Storyboard</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Collaborate in breakout teams to ideate and sequence learning scenes before formalizing outcomes.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openTeamModal()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+                <i data-lucide="users" class="w-4 h-4 text-brand-600"></i> Manage Teams
+              </button>
+              <button onclick="openStoryboardModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add Storyboard Scene
+              </button>
+            </div>
+          </div>
+
+          <!-- Team Filter Pills -->
+          <div id="team-filter-bar" class="flex flex-wrap items-center gap-2"></div>
+
+          <!-- Storyboard Kanban Columns (Design Thinking Phases) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4" id="storyboard-columns-container"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: LEARNING OUTCOMES (BACKWARD DESIGN STEP 1)               -->
+        <!-- =============================================================== -->
+        <section id="tab-outcomes" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Backward Design Stage 1 &bull; TESDA TR Alignment</span>
+              <h2 class="text-2xl font-bold text-slate-900">Redesigned Learning Outcomes (LOs)</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Define measurable competency statements integrating green/digital innovation and performance criteria.</p>
+            </div>
+            <button onclick="openOutcomeModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Learning Outcome
+            </button>
+          </div>
+
+          <div id="outcomes-list-container" class="grid grid-cols-1 gap-4"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: ACTIVITY FLOW (BACKWARD DESIGN STEP 3 & TM LEVEL II)     -->
+        <!-- =============================================================== -->
+        <section id="tab-activities" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Backward Design Stage 3 &bull; TESDA TM Level II Session Plan</span>
+              <h2 class="text-2xl font-bold text-slate-900">Learning Activity Flow &amp; Flexible Delivery Sequence</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Sequence offline-first microlearning, AR/simulation labs, and hands-on workshop practicums.</p>
+            </div>
+            <button onclick="openActivityModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Activity Step
+            </button>
+          </div>
+
+          <!-- Summary Metrics Strip -->
+          <div id="activity-metrics-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+
+          <!-- Activity Timeline Cards -->
+          <div id="activities-list-container" class="space-y-3"></div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 5: ASSESSMENT ALIGNMENT MATRIX (BACKWARD DESIGN STEP 2)     -->
+        <!-- =============================================================== -->
+        <section id="tab-assessment" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Backward Design Stage 2 &bull; Constructive Alignment</span>
+              <h2 class="text-2xl font-bold text-slate-900">Assessment Alignment Matrix</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Verify every Learning Outcome is evidenced through valid TVET assessment methods and rubrics.</p>
+            </div>
+            <button onclick="openAssessmentModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Assessment Mapping
+            </button>
+          </div>
+
+          <!-- Alignment Health Banner -->
+          <div id="alignment-health-banner" class="rounded-xl p-4 border flex flex-wrap items-center justify-between gap-4"></div>
+
+          <!-- Matrix Table -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                    <th class="py-3.5 px-4">Target LO</th>
+                    <th class="py-3.5 px-4">Aligned Activity</th>
+                    <th class="py-3.5 px-4">Assessment Method</th>
+                    <th class="py-3.5 px-4">Evidence / Deliverable</th>
+                    <th class="py-3.5 px-4">Competency Standard / Rubric</th>
+                    <th class="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="assessment-matrix-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 6: AI EVALUATION + MANDATORY HUMAN QA GATE                  -->
+        <!-- =============================================================== -->
+        <section id="tab-qa-review" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Human-in-the-Loop Quality Assurance</span>
+              <h2 class="text-2xl font-bold text-slate-900">AI Curriculum Co-Evaluator &amp; Human QA Sign-Off</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Run automated TVET alignment diagnostics, then complete mandatory human assessor verification.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left 6 Cols: AI Evaluator Panel -->
+            <div class="lg:col-span-6 bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <i data-lucide="bot" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">AI Curriculum Diagnostic Engine</h3>
+                    <p class="text-xs text-slate-500">Evaluates Backward Design alignment, TESDA TM II rigor &amp; accessibility</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Advisory Only</span>
+              </div>
+
+              <!-- Optional Gemini API Key Configuration -->
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold text-slate-700">AI Engine Mode</label>
+                  <span class="text-[11px] text-slate-500">Offline Rubric Engine works without an API key</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input type="password" id="gemini-api-key-input" placeholder="Optional: Paste Google Gemini API Key for LLM critique..."
+                         class="flex-1 text-xs bg-white border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-brand-500" />
+                  <button onclick="runAiEvaluation()" id="run-ai-btn"
+                          class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm flex items-center justify-center gap-2 transition shrink-0">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> Run AI Evaluation
+                  </button>
+                </div>
+              </div>
+
+              <!-- AI Evaluation Report Output -->
+              <div id="ai-evaluation-output" class="space-y-4">
+                <div class="text-center py-8 px-4 border border-dashed border-slate-200 rounded-xl text-slate-400 text-xs">
+                  Click <strong>Run AI Evaluation</strong> to audit your Learning Outcomes, Activity Flow, and Assessment Matrix.
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 6 Cols: Mandatory Human QA Sign-Off Gate -->
+            <div class="lg:col-span-6 bg-white rounded-xl border-2 border-slate-200 shadow-sm p-6 space-y-5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">Human QA Finalization Gate</h3>
+                    <p class="text-xs text-slate-500">Mandatory verification by Lead TVET Trainer / Quality Assessor</p>
+                  </div>
+                </div>
+                <span id="qa-gate-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">PENDING HUMAN QA</span>
+              </div>
+
+              <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 flex items-start gap-2.5">
+                <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <p><strong>Governance Rule:</strong> AI outputs are advisory drafts only. Finalizing the Redesigned Unit of Competency Blueprint requires completing all 6 human verification checks and recording an authorized Assessor sign-off.</p>
+              </div>
+
+              <!-- 6-Point Human QA Checklist -->
+              <div id="qa-checklist-container" class="space-y-2.5"></div>
+
+              <!-- Human Reviewer Notes & Sign-Off -->
+              <div class="space-y-3 pt-2 border-t border-slate-200">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Human QA Reviewer Remarks &amp; Moderation Notes</label>
+                  <textarea id="qa-reviewer-notes" rows="3" placeholder="Enter pedagogical validation comments, safety standard checks, or required revisions..."
+                            class="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:outline-none focus:border-brand-500"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Authorized Signatory Name</label>
+                    <input type="text" id="qa-signatory-name" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50" readonly />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Role / Credential</label>
+                    <input type="text" id="qa-signatory-role" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50" readonly />
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button onclick="finalizeHumanQa()" id="finalize-qa-btn"
+                          class="flex-1 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold py-3 px-4 rounded-lg shadow-sm flex items-center justify-center gap-2 transition">
+                    <i data-lucide="award" class="w-4 h-4"></i> Approve &amp; Finalize Blueprint (Human QA)
+                  </button>
+                  <button onclick="revokeHumanQa()" id="revoke-qa-btn"
+                          class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-3 px-4 rounded-lg transition">
+                    Reopen for Editing
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 7: REDESIGNED UNIT OF COMPETENCY BLUEPRINT & EXPORT         -->
+        <!-- =============================================================== -->
+        <section id="tab-blueprint" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4 no-print">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Workshop Deliverable</span>
+              <h2 class="text-2xl font-bold text-slate-900">Redesigned Unit of Competency Blueprint</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Preview, print, or export the complete curriculum specification in PDF, Word (.doc), or Excel (.xlsx).</p>
+            </div>
+
+            <!-- Export Toolbar -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+                <i data-lucide="printer" class="w-4 h-4"></i> Print / Save PDF
+              </button>
+              <button onclick="downloadBlueprintPdf()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+                <i data-lucide="file-down" class="w-4 h-4"></i> Download .PDF
+              </button>
+              <button onclick="downloadBlueprintDoc()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+                <i data-lucide="file-text" class="w-4 h-4"></i> Download .DOC
+              </button>
+              <button onclick="downloadBlueprintXlsx()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+                <i data-lucide="table" class="w-4 h-4"></i> Download .XLSX
+              </button>
+            </div>
+          </div>
+
+          <!-- Printable Formal Blueprint Document -->
+          <div id="printable-blueprint-area" class="bg-white rounded-xl border border-slate-200 shadow-md p-6 sm:p-10 space-y-8 max-w-5xl mx-auto">
+            <!-- Document Header -->
+            <div class="border-b-2 border-slate-900 pb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-widest text-brand-700">TVET Curriculum Innovation Blueprint &bull; TESDA TM Level II Aligned</div>
+                <h1 id="bp-unit-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Untitled Unit of Competency</h1>
+                <p id="bp-unit-code" class="text-sm font-mono font-semibold text-slate-600 mt-1">Unit Code: UNIT-001</p>
+              </div>
+              <div id="bp-qa-stamp" class="shrink-0 border-2 border-amber-500 bg-amber-50 text-amber-900 px-4 py-2.5 rounded-lg text-right">
+                <div class="text-[10px] font-bold uppercase tracking-wider">Quality Assurance Status</div>
+                <div class="text-sm font-extrabold">DRAFT — PENDING HUMAN QA</div>
+                <div class="text-[11px] mt-0.5">Not yet certified for delivery</div>
+              </div>
+            </div>
+
+            <!-- Section 1: Executive Problem & Innovation Context -->
+            <div class="space-y-3">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-900 bg-slate-100 px-3 py-1.5 rounded border-l-4 border-brand-600">
+                1. Program Gap &amp; Flexible Delivery Context
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
+                <div class="p-3.5 border border-slate-200 rounded-lg">
+                  <strong class="block text-slate-900 mb-1">Core Competency Gap:</strong>
+                  <span id="bp-problem" class="text-slate-700"></span>
+                </div>
+                <div class="p-3.5 border border-slate-200 rounded-lg">
+                  <strong class="block text-slate-900 mb-1">Target Learners &amp; Context:</strong>
+                  <span id="bp-learners" class="text-slate-700"></span>
+                </div>
+                <div class="p-3.5 border border-slate-200 rounded-lg">
+                  <strong class="block text-slate-900 mb-1">Proposed TVET Innovation &amp; Delivery Model:</strong>
+                  <span id="bp-innovation" class="text-slate-700"></span>
+                </div>
+                <div class="p-3.5 border border-slate-200 rounded-lg">
+                  <strong class="block text-slate-900 mb-1">Expected Measurable Outcomes:</strong>
+                  <span id="bp-measurable" class="text-slate-700"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 2: Redesigned Learning Outcomes -->
+            <div class="space-y-3">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-900 bg-slate-100 px-3 py-1.5 rounded border-l-4 border-teal-600">
+                2. Redesigned Learning Outcomes &amp; Performance Criteria
+              </h2>
+              <div id="bp-outcomes-table-wrap"></div>
+            </div>
+
+            <!-- Section 3: Learning Activity Flow (TM Level II) -->
+            <div class="space-y-3">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-900 bg-slate-100 px-3 py-1.5 rounded border-l-4 border-brand-600">
+                3. Instructional Activity Flow (TESDA TM Level II Sequence)
+              </h2>
+              <div id="bp-activities-table-wrap"></div>
+            </div>
+
+            <!-- Section 4: Assessment Alignment Matrix -->
+            <div class="space-y-3">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-900 bg-slate-100 px-3 py-1.5 rounded border-l-4 border-indigo-600">
+                4. Constructive Assessment Alignment Matrix
+              </h2>
+              <div id="bp-assessment-table-wrap"></div>
+            </div>
+
+            <!-- Section 5: Breakout Storyboard Highlights -->
+            <div class="space-y-3">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-slate-900 bg-slate-100 px-3 py-1.5 rounded border-l-4 border-slate-700">
+                5. Design Thinking Storyboard Summary
+              </h2>
+              <div id="bp-storyboard-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+            </div>
+
+            <!-- Section 6: Human Quality Assurance Sign-Off Block -->
+            <div class="border-t-2 border-slate-300 pt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
+              <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">AI Diagnostic Advisory Summary</div>
+                <p id="bp-ai-summary" class="text-slate-600">No AI evaluation run yet.</p>
+              </div>
+              <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Human Quality Assurance Attestation</div>
+                <p id="bp-human-signoff-details" class="text-slate-600">Awaiting Lead TVET Trainer / Quality Assessor review and digital sign-off.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 8: USER MANAGEMENT (CRUD & RBAC)                            -->
+        <!-- =============================================================== -->
+        <section id="tab-users" class="tab-panel hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Workshop Governance</span>
+              <h2 class="text-2xl font-bold text-slate-900">Participant &amp; Assessor User Management</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Manage workshop participants, breakout leads, Lead QA Assessors, and System Admins.</p>
+            </div>
+            <button onclick="openUserModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Add Participant / Assessor
+            </button>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                    <th class="py-3.5 px-4">Name &amp; Email</th>
+                    <th class="py-3.5 px-4">Workshop Role</th>
+                    <th class="py-3.5 px-4">Assigned Team</th>
+                    <th class="py-3.5 px-4">QA Sign-Off Authority</th>
+                    <th class="py-3.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-tbody" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 9: SYSTEM ADMIN & GITHUB PAGES DEPLOYMENT                   -->
+        <!-- =============================================================== -->
+        <section id="tab-admin" class="tab-panel hidden space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">System Configuration &amp; Deployment</span>
+            <h2 class="text-2xl font-bold text-slate-900">System Administration &amp; TVET Framework Vocabularies</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Configure Bloom's taxonomy verbs, delivery modalities, storage backups, and GitHub Pages deployment.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Delivery Modalities CRUD -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">TVET Delivery Modalities</h3>
+                <span class="text-xs text-slate-400">Used in Activity Flow</span>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="new-modality-input" placeholder="e.g., Mobile AR Circuit Lab" class="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2" />
+                <button onclick="addConfigItem('modalities', 'new-modality-input')" class="bg-brand-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">Add</button>
+              </div>
+              <div id="admin-modalities-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Assessment Methods CRUD -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">TESDA Competency Assessment Methods</h3>
+                <span class="text-xs text-slate-400">Used in Assessment Matrix</span>
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="new-assessment-method-input" placeholder="e.g., Live Commissioning Demonstration" class="flex-1 text-xs border border-slate-300 rounded-lg px-3 py-2" />
+                <button onclick="addConfigItem('assessmentMethods', 'new-assessment-method-input')" class="bg-brand-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">Add</button>
+              </div>
+              <div id="admin-methods-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- LocalStorage & JSON Data Management -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="database" class="w-4 h-4 text-brand-600"></i> Local Device Storage Management
+              </h3>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                All workshop inputs, storyboards, outcomes, assessments, and QA sign-offs are automatically persisted in your browser's <code class="bg-slate-100 px-1 rounded">localStorage</code>. Export a JSON snapshot to share across facilitator devices or restore an earlier workshop checkpoint.
+              </p>
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button onclick="exportJsonBackup()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5">
+                  <i data-lucide="download" class="w-4 h-4"></i> Export JSON Backup
+                </button>
+                <label class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 cursor-pointer">
+                  <i data-lucide="upload" class="w-4 h-4"></i> Import JSON Backup
+                  <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+                </label>
+                <button onclick="resetAllData()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i> Factory Reset Workspace
+                </button>
+              </div>
+            </div>
+
+            <!-- GitHub Pages Deployment Package -->
+            <div class="bg-slate-900 text-white rounded-xl p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold flex items-center gap-2">
+                  <i data-lucide="github" class="w-4 h-4 text-teal-400"></i> GitHub Pages Deployment Ready
+                </h3>
+                <span class="text-[11px] bg-teal-500/20 text-teal-300 px-2.5 py-0.5 rounded-full font-semibold">Zero Backend Required</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                This application is engineered as a standalone static web bundle. Push <code class="text-teal-300">index.html</code> and <code class="text-teal-300">README.md</code> to any GitHub repository and enable <strong>Settings &rarr; Pages &rarr; Deploy from branch (main / root)</strong>.
+              </p>
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button onclick="downloadStandaloneHtml()" class="bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+                  <i data-lucide="code" class="w-4 h-4"></i> Download index.html
+                </button>
+                <button onclick="downloadGithubReadme()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 transition">
+                  <i data-lucide="book-open" class="w-4 h-4"></i> Download README.md
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- UNIVERSAL CRUD MODAL DIALOG                                           -->
+  <!-- ===================================================================== -->
+  <div id="crud-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-bold">Modal Title</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="modal-form" onsubmit="handleModalSubmit(event)" class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div id="modal-fields" class="space-y-4"></div>
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-sm">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT ENGINE (CLEAN BLANK-SLATE BUILD)               -->
+  <!-- ===================================================================== -->
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const STORAGE_KEY = 'tvet_redesign_uoc_workspace_v1';
+
+    // Default clean framework state — NO pre-populated PDF data
+    function getInitialCleanState() {
+      return {
+        initialized: false,
+        activeTab: 'brief',
+        activeUserId: 'usr-1',
+        activeBriefId: 'brief-1',
+        selectedTeamFilter: 'ALL',
+        config: {
+          modalities: [
+            'Offline Mobile Microlearning',
+            'AR / Virtual Simulation Lab',
+            'Weekend Hands-On Bootcamp',
+            'Self-Paced Digital Workbook',
+            'Peer-Led Field Practicum',
+            'Blended Synchronous Clinic'
+          ],
+          assessmentMethods: [
+            'Practical Demonstration & Observation Checklist',
+            'AR / Simulation Fault-Finding Diagnostic',
+            'Oral Questioning & Safety Viva',
+            'Portfolio of Commissioned Work',
+            'Written / Offline App Competency Exam'
+          ],
+          tmLevel2Tags: [
+            'TM2-COC1: Plan Training Sessions',
+            'TM2-COC2: Facilitate Learning Sessions',
+            'TM2-COC3: Supervise Work-Based Learning',
+            'TM2-COC4: Conduct Competency Assessment',
+            'TM2-COC5: Maintain Training Facilities',
+            'TM2-COC6: Utilize Electronic Media in Facilitating Training'
+          ]
+        },
+        users: [
+          { id: 'usr-1', name: 'Lead TVET Facilitator', email: 'facilitator@tvet-lab.edu', role: 'Lead QA Assessor', teamId: 'team-1', canApproveQa: true },
+          { id: 'usr-2', name: 'Curriculum Designer A', email: 'designer.a@tvet-lab.edu', role: 'Breakout Lead', teamId: 'team-1', canApproveQa: false },
+          { id: 'usr-3', name: 'Industry Subject Expert', email: 'industry.sme@tvet-lab.edu', role: 'Participant', teamId: 'team-2', canApproveQa: false },
+          { id: 'usr-4', name: 'Workshop System Admin', email: 'admin@tvet-lab.edu', role: 'System Admin', teamId: 'team-1', canApproveQa: true }
+        ],
+        briefs: [
+          {
+            id: 'brief-1',
+            code: 'UNIT-001',
+            title: 'Untitled Unit of Competency (Upload PDF or Edit Brief)',
+            sourceFileName: 'No PDF Uploaded',
+            rawPdfText: '',
+            problemStatement: 'Upload a One-Page Program Problem Statement PDF or click "Edit Brief" to define the current curriculum gap and industry need.',
+            targetLearners: 'Define target trainees, prior skills, and connectivity/accessibility constraints.',
+            industryDrivers: 'Define emerging technologies, green/digital standards, and labor market drivers.',
+            innovationModel: 'Define proposed flexible delivery model, simulation/AR tools, and hands-on workshop format.',
+            linkedOpportunities: 'List linked innovation opportunities from your gap mapping exercise.',
+            measurableOutcomes: 'Define target trainee certification volume and competency pass rate benchmarks.',
+            persona: {
+              name: '',
+              pains: '',
+              context: ''
+            },
+            qa: {
+              status: 'PENDING',
+              checklist: [
+                { id: 'chk-1', label: 'Learning Outcomes align directly with TESDA Training Regulations (TR) and green/digital industry standards.', checked: false },
+                { id: 'chk-2', label: 'Every Learning Outcome is mapped to at least one valid, observable Assessment Method.', checked: false },
+                { id: 'chk-3', label: 'Activity Flow incorporates TESDA TM Level II facilitation principles and flexible/low-bandwidth accessibility.', checked: false },
+                { id: 'chk-4', label: 'Occupational Health & Safety (OHS) protocols and equipment handling safeguards are explicitly embedded.', checked: false },
+                { id: 'chk-5', label: 'AI diagnostic recommendations have been critically reviewed and validated by a human subject-matter expert.', checked: false },
+                { id: 'chk-6', label: 'Unit blueprint is complete, unambiguous, and ready for pilot delivery sign-off.', checked: false }
+              ],
+              reviewerNotes: '',
+              approvedBy: '',
+              approvedRole: '',
+              approvedAt: ''
+            },
+            aiReport: null
+          }
+        ],
+        teams: [
+          { id: 'team-1', name: 'Breakout Team A', focus: 'Curriculum & Outcomes Alignment', color: 'bg-teal-600' },
+          { id: 'team-2', name: 'Breakout Team B', focus: 'Practicum & Assessment Design', color: 'bg-brand-600' }
+        ],
+        storyboards: [],
+        outcomes: [],
+        activities: [],
+        assessments: []
+      };
+    }
+
+    let state = loadState();
+    let currentModalContext = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.briefs && parsed.briefs.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn('LocalStorage read error, starting clean state:', e);
+      }
+      return getInitialCleanState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const el = document.getElementById('last-saved-time');
+        if (el) {
+          const now = new Date();
+          el.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+      } catch (e) {
+        showToast('Warning: Could not persist to browser LocalStorage.', 'error');
+      }
+      updateBadgesAndReadiness();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-900 text-white border-rose-700'
+        : type === 'warning'
+        ? 'bg-amber-900 text-white border-amber-700'
+        : 'bg-slate-900 text-white border-slate-700';
+      toast.className = `pointer-events-auto border ${colors} px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 transition-all duration-300`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-rose-400' : type === 'warning' ? 'bg-amber-400' : 'bg-teal-400'}"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getActiveBrief() {
+      return state.briefs.find(b => b.id === state.activeBriefId) || state.briefs[0];
+    }
+
+    function getActiveUser() {
+      return state.users.find(u => u.id === state.activeUserId) || state.users[0];
+    }
+
+    function invalidateQaIfApproved() {
+      const brief = getActiveBrief();
+      if (brief && brief.qa && brief.qa.status === 'APPROVED') {
+        brief.qa.status = 'PENDING';
+        brief.qa.approvedAt = '';
+        showToast('Content modified — Human QA status reset to Pending for re-verification.', 'warning');
+      }
+    }
+
+    // =========================================================================
+    // PDF UPLOAD & CLIENT-SIDE PARSER (PDF.js)
+    // =========================================================================
+    function setupDragAndDrop() {
+      const dropZone = document.getElementById('drop-zone');
+      if (!dropZone) return;
+      ['dragenter', 'dragover'].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+          e.preventDefault();
+          dropZone.classList.add('border-brand-500', 'bg-brand-50');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+          e.preventDefault();
+          dropZone.classList.remove('border-brand-500', 'bg-brand-50');
+        });
+      });
+      dropZone.addEventListener('drop', e => {
+        const files = e.dataTransfer.files;
+        if (files && files[0]) processUploadedPdf(files[0]);
+      });
+    }
+
+    function handlePdfFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) processUploadedPdf(file);
+    }
+
+    async function processUploadedPdf(file) {
+      if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+        showToast('Please select a valid PDF document (.pdf).', 'error');
+        return;
+      }
+
+      const statusEl = document.getElementById('pdf-parse-status');
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = `Parsing "${file.name}" using PDF.js...`;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        let extractedText = '';
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const content = await page.getTextContent();
+          const strings = content.items.map(item => item.str);
+          extractedText += strings.join(' ') + '\n\n';
+        }
+
+        const parsedFields = parseProblemStatementText(extractedText, file.name);
+        const newBriefId = 'brief-' + Date.now();
+        const newBrief = {
+          id: newBriefId,
+          code: parsedFields.code,
+          title: parsedFields.title,
+          sourceFileName: file.name,
+          rawPdfText: extractedText.trim() || 'PDF parsed (image-only or empty text layer). Edit fields manually.',
+          problemStatement: parsedFields.problemStatement,
+          targetLearners: parsedFields.targetLearners,
+          industryDrivers: parsedFields.industryDrivers,
+          innovationModel: parsedFields.innovationModel,
+          linkedOpportunities: parsedFields.linkedOpportunities,
+          measurableOutcomes: parsedFields.measurableOutcomes,
+          persona: {
+            name: 'Target TVET Learner (' + parsedFields.code + ')',
+            pains: 'Requires flexible, low-bandwidth theory paired with hands-on practical training.',
+            context: 'Workshop and field deployment environment.'
+          },
+          qa: {
+            status: 'PENDING',
+            checklist: getInitialCleanState().briefs[0].qa.checklist,
+            reviewerNotes: '',
+            approvedBy: '',
+            approvedRole: '',
+            approvedAt: ''
+          },
+          aiReport: null
+        };
+
+        // Replace empty initial placeholder brief if it has no user data yet
+        if (state.briefs.length === 1 && state.briefs[0].sourceFileName === 'No PDF Uploaded' && state.outcomes.length === 0) {
+          state.briefs = [newBrief];
+        } else {
+          state.briefs.unshift(newBrief);
+        }
+
+        state.activeBriefId = newBriefId;
+        state.initialized = true;
+        saveState();
+
+        statusEl.classList.add('hidden');
+        enterWorkspace();
+        showToast(`Ingested "${file.name}" into Redesign Studio.`);
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Could not read PDF text layer. Starting workspace so you can enter details manually.';
+        showToast('PDF parsing encountered an issue; switched to manual brief entry.', 'warning');
+        setTimeout(() => {
+          statusEl.classList.add('hidden');
+          initializeBlankWorkspace();
+        }, 1200);
+      }
+    }
+
+    function parseProblemStatementText(text, fileName) {
+      const clean = text.replace(/\s+/g, ' ').trim();
+      const codeMatch = clean.match(/([A-Z]{2,10}-[A-Z0-9-]{2,20})/);
+      const code = codeMatch ? codeMatch[1] : 'UNIT-' + Math.floor(100 + Math.random() * 900);
+
+      let title = fileName.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
+      if (codeMatch) {
+        const afterCode = clean.split(codeMatch[1])[1] || '';
+        const titleCandidate = afterCode.split(/1\.\s*Core|Pending Human|Core Problem/i)[0].replace(/^[:\s-]+/, '').trim();
+        if (titleCandidate.length > 5 && titleCandidate.length < 130) {
+          title = titleCandidate;
+        }
+      }
+
+      const extractSection = (startRegex, endRegex, fallback) => {
+        const sMatch = clean.match(startRegex);
+        if (!sMatch) return fallback;
+        const startIdx = sMatch.index + sMatch[0].length;
+        const rest = clean.slice(startIdx);
+        const eMatch = endRegex ? rest.match(endRegex) : null;
+        const slice = eMatch ? rest.slice(0, eMatch.index) : rest.slice(0, 320);
+        return slice.trim() || fallback;
+      };
+
+      return {
+        code,
+        title,
+        problemStatement: extractSection(/1\.\s*Core Problem Statement/i, /2\.\s*Target Learners/i, clean.slice(0, 260) || 'Extracted from uploaded PDF brief.'),
+        targetLearners: extractSection(/2\.\s*Target Learners[^0-9]*/i, /3\.\s*Industry/i, 'TVET trainees and apprentices requiring flexible theory and practical workshop sessions.'),
+        industryDrivers: extractSection(/3\.\s*Industry[^0-9]*/i, /4\.\s*Proposed/i, 'Emerging sector standards, digital transformation, and green economy competencies.'),
+        innovationModel: extractSection(/4\.\s*Proposed[^0-9]*/i, /5\.\s*Linked/i, 'Blended low-bandwidth digital modules paired with intensive hands-on workshop bootcamps.'),
+        linkedOpportunities: extractSection(/5\.\s*Linked[^0-9]*/i, /6\.\s*Expected/i, 'Modular competency micro-credentials and hands-on diagnostic labs.'),
+        measurableOutcomes: extractSection(/6\.\s*Expected[^0-9]*/i, null, 'Achieve >=90% competency assessment pass rates aligned with Training Regulations.')
+      };
+    }
+
+    function initializeBlankWorkspace() {
+      state.initialized = true;
+      saveState();
+      enterWorkspace();
+      showToast('Initialized clean TVET Redesign workspace.');
+    }
+
+    function resumeSavedSession() {
+      state.initialized = true;
+      saveState();
+      enterWorkspace();
+      showToast('Resumed saved local session.');
+    }
+
+    function returnToPdfGate() {
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('pdf-gate-screen').classList.remove('hidden');
+      checkExistingLocalSession();
+      lucide.createIcons();
+    }
+
+    function enterWorkspace() {
+      document.getElementById('pdf-gate-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      renderAll();
+      switchTab(state.activeTab || 'brief');
+    }
+
+    function checkExistingLocalSession() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const badge = document.getElementById('gate-saved-badge');
+      const btn = document.getElementById('resume-session-btn');
+      if (raw) {
+        badge.classList.remove('hidden');
+        btn.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION & HEADER RENDERING
+    // =========================================================================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-brand-600', 'text-white', 'shadow-xs');
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+        } else {
+          btn.classList.remove('bg-brand-600', 'text-white', 'shadow-xs');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-800');
+        }
+      });
+
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+
+      if (tabId === 'blueprint') renderBlueprint();
+      if (tabId === 'qa-review') renderQaTab();
+      lucide.createIcons();
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function switchActiveUser(userId) {
+      state.activeUserId = userId;
+      saveState();
+      renderHeader();
+      renderQaTab();
+      showToast(`Switched active user to ${getActiveUser().name} (${getActiveUser().role})`);
+    }
+
+    function renderHeader() {
+      const brief = getActiveBrief();
+      const user = getActiveUser();
+
+      document.getElementById('header-unit-badge').textContent = brief.code;
+      document.getElementById('header-unit-title').textContent = brief.title;
+
+      const userSelect = document.getElementById('active-user-select');
+      userSelect.innerHTML = state.users.map(u =>
+        `<option value="${u.id}" ${u.id === user.id ? 'selected' : ''}>${escapeHtml(u.name)} (${escapeHtml(u.role)})</option>`
+      ).join('');
+
+      const qaPill = document.getElementById('header-qa-pill');
+      if (brief.qa.status === 'APPROVED') {
+        qaPill.className = 'cursor-pointer hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition';
+        qaPill.innerHTML = `<i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i><span>Human QA Approved</span>`;
+      } else {
+        qaPill.className = 'cursor-pointer hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition';
+        qaPill.innerHTML = `<i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600"></i><span>Pending Human QA</span>`;
+      }
+    }
+
+    function updateBadgesAndReadiness() {
+      const brief = getActiveBrief();
+      if (!brief) return;
+
+      const unitStoryboards = state.storyboards.filter(s => s.briefId === brief.id);
+      const unitOutcomes = state.outcomes.filter(o => o.briefId === brief.id);
+      const unitActivities = state.activities.filter(a => a.briefId === brief.id);
+      const unitAssessments = state.assessments.filter(a => a.briefId === brief.id);
+
+      document.getElementById('badge-brief').textContent = state.briefs.length;
+      document.getElementById('badge-storyboard').textContent = unitStoryboards.length;
+      document.getElementById('badge-outcomes').textContent = unitOutcomes.length;
+      document.getElementById('badge-activities').textContent = unitActivities.length;
+      document.getElementById('badge-assessment').textContent = unitAssessments.length;
+      document.getElementById('badge-users').textContent = state.users.length;
+
+      const qaBadge = document.getElementById('badge-qa');
+      if (brief.qa.status === 'APPROVED') {
+        qaBadge.textContent = 'Verified';
+        qaBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold';
+      } else {
+        qaBadge.textContent = 'Pending';
+        qaBadge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold';
+      }
+
+      let score = 0;
+      if (brief.problemStatement && !brief.problemStatement.startsWith('Upload a One-Page')) score += 15;
+      if (unitStoryboards.length >= 1) score += 15;
+      if (unitOutcomes.length >= 1) score += 20;
+      if (unitActivities.length >= 1) score += 15;
+      if (unitAssessments.length >= 1) score += 15;
+      if (brief.qa.status === 'APPROVED') score += 20;
+
+      document.getElementById('sidebar-readiness-pct').textContent = `${score}%`;
+      document.getElementById('sidebar-readiness-bar').style.width = `${score}%`;
+
+      const hint = document.getElementById('sidebar-readiness-hint');
+      if (score === 100) hint.textContent = 'Certified & Ready for Blueprint Export';
+      else if (score >= 80) hint.textContent = 'Ready for Human QA Sign-Off';
+      else if (score >= 40) hint.textContent = 'Complete Backward Design Matrix';
+      else hint.textContent = 'Define Problem Brief & Learning Outcomes';
+    }
+
+    // =========================================================================
+    // RENDER ALL SECTIONS
+    // =========================================================================
+    function renderAll() {
+      renderHeader();
+      renderBriefsTab();
+      renderStoryboardTab();
+      renderOutcomesTab();
+      renderActivitiesTab();
+      renderAssessmentTab();
+      renderQaTab();
+      renderUsersTab();
+      renderAdminTab();
+      updateBadgesAndReadiness();
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 1: PROBLEM BRIEFS (CRUD)
+    // -------------------------------------------------------------------------
+    function renderBriefsTab() {
+      const activeBrief = getActiveBrief();
+      const grid = document.getElementById('briefs-list-grid');
+
+      grid.innerHTML = state.briefs.map(b => {
+        const isSelected = b.id === activeBrief.id;
+        return `
+          <div onclick="selectBrief('${b.id}')" class="cursor-pointer rounded-xl p-3.5 border transition flex flex-col justify-between gap-2 ${isSelected ? 'border-brand-600 bg-brand-50/40 ring-1 ring-brand-600' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded ${isSelected ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'}">${escapeHtml(b.code)}</span>
+              <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                <button onclick="openBriefModal('${b.id}')" title="Edit Brief" class="p-1 text-slate-400 hover:text-brand-600 rounded"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                ${state.briefs.length > 1 ? `<button onclick="deleteBrief('${b.id}')" title="Delete Brief" class="p-1 text-slate-400 hover:text-rose-600 rounded"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+              </div>
+            </div>
+            <div class="text-xs font-bold text-slate-900 line-clamp-2">${escapeHtml(b.title)}</div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+              <span class="truncate max-w-[140px]">${escapeHtml(b.sourceFileName || 'Manual Entry')}</span>
+              <span class="font-semibold ${b.qa.status === 'APPROVED' ? 'text-emerald-600' : 'text-amber-600'}">${b.qa.status}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('brief-code-display').textContent = activeBrief.code;
+      document.getElementById('brief-title-display').textContent = activeBrief.title;
+      document.getElementById('brief-problem-display').textContent = activeBrief.problemStatement;
+      document.getElementById('brief-learners-display').textContent = activeBrief.targetLearners;
+      document.getElementById('brief-drivers-display').textContent = activeBrief.industryDrivers;
+      document.getElementById('brief-innovation-display').textContent = activeBrief.innovationModel;
+      document.getElementById('brief-opportunities-display').textContent = activeBrief.linkedOpportunities;
+      document.getElementById('brief-outcomes-display').textContent = activeBrief.measurableOutcomes;
+
+      document.getElementById('persona-name-display').textContent = activeBrief.persona?.name || 'Not defined yet';
+      document.getElementById('persona-pains-display').textContent = activeBrief.persona?.pains || 'Click Edit to define trainee barriers';
+      document.getElementById('persona-context-display').textContent = activeBrief.persona?.context || 'Click Edit to define equipment & access reality';
+
+      document.getElementById('pdf-source-filename').textContent = activeBrief.sourceFileName || 'No PDF Uploaded';
+      document.getElementById('raw-pdf-text-display').textContent = activeBrief.rawPdfText || 'No PDF document uploaded yet. Use the Upload PDF button or enter your Problem Statement manually.';
+    }
+
+    function selectBrief(id) {
+      state.activeBriefId = id;
+      saveState();
+      renderAll();
+    }
+
+    function editActiveBrief() {
+      openBriefModal(getActiveBrief().id);
+    }
+
+    function openBriefModal(briefId = null) {
+      const existing = briefId ? state.briefs.find(b => b.id === briefId) : null;
+      currentModalContext = { type: 'brief', id: briefId };
+      document.getElementById('modal-title').textContent = existing ? 'Edit Problem Statement Brief' : 'Create New Problem Statement Brief';
+      document.getElementById('modal-fields').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Unit / Track Code *</label>
+            <input name="code" required value="${escapeHtml(existing?.code || '')}" placeholder="e.g., EIM-NCII-01" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Unit of Competency Title *</label>
+            <input name="title" required value="${escapeHtml(existing?.title || '')}" placeholder="e.g., Install and Commission Hybrid Solar PV Systems" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">1. Core Problem Statement *</label>
+          <textarea name="problemStatement" rows="2" required class="w-full border border-slate-300 rounded-lg p-2.5">${escapeHtml(existing?.problemStatement || '')}</textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">2. Target Learners &amp; Accessibility Context *</label>
+          <textarea name="targetLearners" rows="2" required class="w-full border border-slate-300 rounded-lg p-2.5">${escapeHtml(existing?.targetLearners || '')}</textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">3. Industry &amp; Future-of-Work Drivers</label>
+          <textarea name="industryDrivers" rows="2" class="w-full border border-slate-300 rounded-lg p-2.5">${escapeHtml(existing?.industryDrivers || '')}</textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">4. Proposed TVET Innovation &amp; Flexible Delivery Model *</label>
+          <textarea name="innovationModel" rows="2" required class="w-full border border-slate-300 rounded-lg p-2.5">${escapeHtml(existing?.innovationModel || '')}</textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">5. Linked Innovation Opportunities</label>
+            <input name="linkedOpportunities" value="${escapeHtml(existing?.linkedOpportunities || '')}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">6. Expected Measurable Outcomes</label>
+            <input name="measurableOutcomes" value="${escapeHtml(existing?.measurableOutcomes || '')}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+      `;
+      openModal();
+    }
+
+    function deleteBrief(id) {
+      if (state.briefs.length <= 1) return;
+      state.briefs = state.briefs.filter(b => b.id !== id);
+      state.storyboards = state.storyboards.filter(s => s.briefId !== id);
+      state.outcomes = state.outcomes.filter(o => o.briefId !== id);
+      state.activities = state.activities.filter(a => a.briefId !== id);
+      state.assessments = state.assessments.filter(a => a.briefId !== id);
+      if (state.activeBriefId === id) state.activeBriefId = state.briefs[0].id;
+      saveState();
+      renderAll();
+      showToast('Deleted unit brief and associated records.');
+    }
+
+    function openPersonaModal() {
+      const brief = getActiveBrief();
+      currentModalContext = { type: 'persona' };
+      document.getElementById('modal-title').textContent = 'Edit Learner Empathy Persona';
+      document.getElementById('modal-fields').innerHTML = `
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Learner Persona Name &amp; Background</label>
+          <input name="name" required value="${escapeHtml(brief.persona?.name || '')}" placeholder="e.g., Rural Electrical Apprentice" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Core Learning &amp; Access Pain Points</label>
+          <textarea name="pains" rows="3" required class="w-full border border-slate-300 rounded-lg p-2.5">${escapeHtml(brief.persona?.pains || '')}</textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Field &amp; Equipment Reality</label>
+          <textarea name="context" rows="3" required class="w-full border border-slate-300 rounded-lg p-2.5">${escapeHtml(brief.persona?.context || '')}</textarea>
+        </div>
+      `;
+      openModal();
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 2: BREAKOUT TEAMS & STORYBOARDING (CRUD)
+    // -------------------------------------------------------------------------
+    function renderStoryboardTab() {
+      const brief = getActiveBrief();
+      const filterBar = document.getElementById('team-filter-bar');
+
+      filterBar.innerHTML = `
+        <button onclick="setTeamFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.selectedTeamFilter === 'ALL' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">
+          All Breakout Teams (${state.storyboards.filter(s => s.briefId === brief.id).length})
+        </button>
+        ${state.teams.map(t => {
+          const count = state.storyboards.filter(s => s.briefId === brief.id && s.teamId === t.id).length;
+          const active = state.selectedTeamFilter === t.id;
+          return `
+            <button onclick="setTeamFilter('${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition ${active ? 'bg-brand-600 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">
+              <span class="w-2 h-2 rounded-full ${active ? 'bg-white' : t.color}"></span>
+              ${escapeHtml(t.name)} (${count})
+            </button>
+          `;
+        }).join('')}
+      `;
+
+      const phases = [
+        { key: 'Empathize & Define', badge: 'bg-sky-100 text-sky-800', desc: 'Learner pain points & industry competency gaps' },
+        { key: 'Ideate', badge: 'bg-purple-100 text-purple-800', desc: 'Flexible delivery & green/digital pedagogy ideas' },
+        { key: 'Prototype', badge: 'bg-teal-100 text-teal-800', desc: 'Storyboards, AR/offline kits & workshop rigs' },
+        { key: 'Test & Refine', badge: 'bg-amber-100 text-amber-800', desc: 'Peer walkthroughs & rubric stress-testing' }
+      ];
+
+      const container = document.getElementById('storyboard-columns-container');
+      container.innerHTML = phases.map(phase => {
+        const cards = state.storyboards.filter(s =>
+          s.briefId === brief.id &&
+          s.phase === phase.key &&
+          (state.selectedTeamFilter === 'ALL' || s.teamId === state.selectedTeamFilter)
+        );
+
+        return `
+          <div class="bg-slate-100/90 border border-slate-200/90 rounded-xl p-3.5 flex flex-col gap-3 min-h-[340px]">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded ${phase.badge}">${phase.key}</span>
+                <p class="text-[11px] text-slate-500 mt-1">${phase.desc}</p>
+              </div>
+              <button onclick="openStoryboardModal(null, '${phase.key}')" title="Add card to ${phase.key}" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-brand-600">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="space-y-2.5 flex-1">
+              ${cards.length === 0 ? `<div class="text-center py-8 text-[11px] text-slate-400 border border-dashed border-slate-300 rounded-lg">No storyboard scenes yet</div>` : ''}
+              ${cards.map(card => {
+                const team = state.teams.find(t => t.id === card.teamId);
+                return `
+                  <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-2xs space-y-2 hover:border-brand-300 transition">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(team?.name || 'Team')}</span>
+                      <div class="flex items-center gap-1">
+                        <button onclick="openStoryboardModal('${card.id}')" class="p-1 text-slate-400 hover:text-brand-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button onclick="deleteStoryboardCard('${card.id}')" class="p-1 text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-900">${escapeHtml(card.title)}</h4>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(card.sceneDescription)}</p>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
+                      <span class="font-medium text-teal-700 truncate max-w-[140px]">Artifact: ${escapeHtml(card.artifact)}</span>
+                      <span class="font-mono">${escapeHtml(card.duration)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setTeamFilter(teamId) {
+      state.selectedTeamFilter = teamId;
+      renderStoryboardTab();
+      lucide.createIcons();
+    }
+
+    function openStoryboardModal(cardId = null, defaultPhase = 'Ideate') {
+      const existing = cardId ? state.storyboards.find(s => s.id === cardId) : null;
+      currentModalContext = { type: 'storyboard', id: cardId };
+      document.getElementById('modal-title').textContent = existing ? 'Edit Storyboard Scene' : 'Add Breakout Storyboard Scene';
+      document.getElementById('modal-fields').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Design Thinking Phase *</label>
+            <select name="phase" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              ${['Empathize & Define', 'Ideate', 'Prototype', 'Test & Refine'].map(p =>
+                `<option value="${p}" ${(existing?.phase || defaultPhase) === p ? 'selected' : ''}>${p}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Breakout Team *</label>
+            <select name="teamId" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              ${state.teams.map(t =>
+                `<option value="${t.id}" ${existing?.teamId === t.id ? 'selected' : ''}>${escapeHtml(t.name)}</option>`
+              ).join('')}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Scene / Storyboard Title *</label>
+          <input name="title" required value="${escapeHtml(existing?.title || '')}" placeholder="e.g., Scene 1: Offline Diagnostic Simulation" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Learner Action &amp; Trainer Facilitation Narrative *</label>
+          <textarea name="sceneDescription" rows="3" required class="w-full border border-slate-300 rounded-lg p-2.5">${escapeHtml(existing?.sceneDescription || '')}</textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Prototype Artifact / Tool</label>
+            <input name="artifact" value="${escapeHtml(existing?.artifact || '')}" placeholder="e.g., Offline Mobile App + Checklist" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Estimated Duration</label>
+            <input name="duration" value="${escapeHtml(existing?.duration || '2 hrs')}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+      `;
+      openModal();
+    }
+
+    function deleteStoryboardCard(id) {
+      state.storyboards = state.storyboards.filter(s => s.id !== id);
+      invalidateQaIfApproved();
+      saveState();
+      renderStoryboardTab();
+      lucide.createIcons();
+      showToast('Removed storyboard scene.');
+    }
+
+    function openTeamModal() {
+      currentModalContext = { type: 'team-create' };
+      document.getElementById('modal-title').textContent = 'Manage Breakout Teams';
+      document.getElementById('modal-fields').innerHTML = `
+        <div class="space-y-2">
+          <div class="font-bold text-slate-700">Active Workshop Teams</div>
+          <div class="divide-y divide-slate-200 border border-slate-200 rounded-lg">
+            ${state.teams.map(t => `
+              <div class="p-2.5 flex items-center justify-between text-xs">
+                <div>
+                  <span class="font-bold text-slate-900">${escapeHtml(t.name)}</span>
+                  <span class="text-slate-500 ml-2">${escapeHtml(t.focus)}</span>
+                </div>
+                ${state.teams.length > 1 ? `<button type="button" onclick="deleteTeam('${t.id}')" class="text-rose-600 hover:underline font-semibold">Remove</button>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-200 space-y-3">
+          <div class="font-bold text-slate-700">Add New Breakout Team</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-600 mb-1">Team Name *</label>
+              <input name="name" required placeholder="e.g., Breakout Team C" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-slate-600 mb-1">Design Focus *</label>
+              <input name="focus" required placeholder="e.g., Assessment Rubric Validation" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+        </div>
+      `;
+      openModal();
+    }
+
+    function deleteTeam(teamId) {
+      if (state.teams.length <= 1) return;
+      state.teams = state.teams.filter(t => t.id !== teamId);
+      saveState();
+      openTeamModal();
+      renderStoryboardTab();
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 3: LEARNING OUTCOMES (CRUD)
+    // -------------------------------------------------------------------------
+    function renderOutcomesTab() {
+      const brief = getActiveBrief();
+      const list = state.outcomes.filter(o => o.briefId === brief.id);
+      const container = document.getElementById('outcomes-list-container');
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-xl p-10 text-center text-sm text-slate-500">No Learning Outcomes defined yet. Click <strong>Add Learning Outcome</strong> to begin Backward Design Stage 1.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(lo => {
+        const mappedAssessments = state.assessments.filter(a => a.outcomeId === lo.id);
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3 hover:border-brand-300 transition">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-brand-700 text-white font-mono text-xs font-bold">${escapeHtml(lo.code)}</span>
+                <span class="px-2.5 py-1 rounded-md bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold">${escapeHtml(lo.bloomLevel)}</span>
+                <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${escapeHtml(lo.trReference)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold ${mappedAssessments.length > 0 ? 'text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full' : 'text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full'}">
+                  ${mappedAssessments.length} Assessment(s) Linked
+                </span>
+                <button onclick="openOutcomeModal('${lo.id}')" class="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg border border-slate-200"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button onclick="deleteOutcome('${lo.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg border border-slate-200"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(lo.statement)}</p>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-3 text-xs text-slate-700">
+              <strong class="text-slate-900">Performance Criteria (TESDA TR Standard):</strong> ${escapeHtml(lo.performanceCriteria)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openOutcomeModal(outcomeId = null) {
+      const existing = outcomeId ? state.outcomes.find(o => o.id === outcomeId) : null;
+      currentModalContext = { type: 'outcome', id: outcomeId };
+      document.getElementById('modal-title').textContent = existing ? 'Edit Learning Outcome' : 'Add Redesigned Learning Outcome';
+      document.getElementById('modal-fields').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">LO Code *</label>
+            <input name="code" required value="${escapeHtml(existing?.code || 'LO' + (state.outcomes.filter(o => o.briefId === getActiveBrief().id).length + 1))}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Bloom's / Competency Level *</label>
+            <select name="bloomLevel" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              ${['Apply & Configure', 'Analyze & Diagnose', 'Evaluate & Commission', 'Create & Design'].map(lvl =>
+                `<option value="${lvl}" ${existing?.bloomLevel === lvl ? 'selected' : ''}>${lvl}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">TESDA TR / Standard Ref</label>
+            <input name="trReference" value="${escapeHtml(existing?.trReference || 'TR-Amended Core Unit')}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Observable Learning Outcome Statement *</label>
+          <textarea name="statement" rows="2" required placeholder="Begin with an action verb (e.g., Configure and commission...)" class="w-full border border-slate-300 rounded-lg p-2.5">${escapeHtml(existing?.statement || '')}</textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Performance Criteria &amp; Safety Conditions *</label>
+          <textarea name="performanceCriteria" rows="3" required placeholder="Specify measurable accuracy, safety standards, and allowable tolerances..." class="w-full border border-slate-300 rounded-lg p-2.5">${escapeHtml(existing?.performanceCriteria || '')}</textarea>
+        </div>
+      `;
+      openModal();
+    }
+
+    function deleteOutcome(id) {
+      state.outcomes = state.outcomes.filter(o => o.id !== id);
+      state.assessments = state.assessments.filter(a => a.outcomeId !== id);
+      invalidateQaIfApproved();
+      saveState();
+      renderAll();
+      showToast('Deleted Learning Outcome.');
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 4: ACTIVITY FLOW (CRUD & TESDA TM LEVEL II)
+    // -------------------------------------------------------------------------
+    function renderActivitiesTab() {
+      const brief = getActiveBrief();
+      const list = state.activities.filter(a => a.briefId === brief.id).sort((a, b) => a.sequence - b.sequence);
+      const totalHours = list.reduce((sum, item) => sum + (parseFloat(item.durationHours) || 0), 0);
+      const offlineCount = list.filter(a => a.modality.toLowerCase().includes('offline') || a.modality.toLowerCase().includes('ar')).length;
+      const handsOnCount = list.filter(a => a.modality.toLowerCase().includes('bootcamp') || a.modality.toLowerCase().includes('practicum')).length;
+
+      document.getElementById('activity-metrics-strip').innerHTML = `
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+          <div class="text-xs text-slate-500">Total Learning Steps</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">${list.length}</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+          <div class="text-xs text-slate-500">Nominal Training Hours</div>
+          <div class="text-2xl font-extrabold text-brand-700 mt-1">${totalHours} hrs</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+          <div class="text-xs text-slate-500">Offline / AR Digital Steps</div>
+          <div class="text-2xl font-extrabold text-teal-600 mt-1">${offlineCount}</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
+          <div class="text-xs text-slate-500">Hands-On Practicum Steps</div>
+          <div class="text-2xl font-extrabold text-amber-600 mt-1">${handsOnCount}</div>
+        </div>
+      `;
+
+      const container = document.getElementById('activities-list-container');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-xl p-10 text-center text-sm text-slate-500">No Activity Steps defined yet. Click <strong>Add Activity Step</strong> to build your TM Level II instructional flow.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(act => {
+        const lo = state.outcomes.find(o => o.id === act.outcomeId);
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-brand-300 transition">
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                #${act.sequence}
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">${escapeHtml(act.modality)}</span>
+                  <span class="text-xs font-semibold px-2.5 py-0.5 rounded bg-brand-50 text-brand-700">${escapeHtml(lo?.code || 'All LOs')}</span>
+                  <span class="text-xs font-mono text-slate-500">${act.durationHours} hrs</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(act.tm2Competency)}</span>
+                </div>
+                <h4 class="text-base font-bold text-slate-900">${escapeHtml(act.title)}</h4>
+                <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(act.description)}</p>
+                <div class="text-[11px] text-slate-500 pt-1">
+                  <strong>Resources / Kit:</strong> ${escapeHtml(act.resources)}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end md:self-center shrink-0">
+              <button onclick="openActivityModal('${act.id}')" class="p-2 text-slate-500 hover:text-brand-600 rounded-lg border border-slate-200"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+              <button onclick="deleteActivity('${act.id}')" class="p-2 text-slate-500 hover:text-rose-600 rounded-lg border border-slate-200"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openActivityModal(actId = null) {
+      const brief = getActiveBrief();
+      const existing = actId ? state.activities.find(a => a.id === actId) : null;
+      const unitOutcomes = state.outcomes.filter(o => o.briefId === brief.id);
+      currentModalContext = { type: 'activity', id: actId };
+      document.getElementById('modal-title').textContent = existing ? 'Edit Learning Activity Step' : 'Add Learning Activity Step';
+      document.getElementById('modal-fields').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Sequence # *</label>
+            <input type="number" min="1" name="sequence" required value="${existing?.sequence || (state.activities.filter(a => a.briefId === brief.id).length + 1)}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Duration (Hours) *</label>
+            <input type="number" step="0.5" min="0.5" name="durationHours" required value="${existing?.durationHours || 4}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Target Learning Outcome</label>
+            <select name="outcomeId" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              ${unitOutcomes.length === 0 ? '<option value="">Define an LO first</option>' : ''}
+              ${unitOutcomes.map(o => `<option value="${o.id}" ${existing?.outcomeId === o.id ? 'selected' : ''}>${escapeHtml(o.code)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Delivery Modality *</label>
+            <select name="modality" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              ${state.config.modalities.map(m => `<option value="${escapeHtml(m)}" ${existing?.modality === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">TESDA TM Level II Alignment</label>
+            <select name="tm2Competency" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              ${state.config.tmLevel2Tags.map(t => `<option value="${escapeHtml(t)}" ${existing?.tm2Competency === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Activity Title *</label>
+          <input name="title" required value="${escapeHtml(existing?.title || '')}" placeholder="e.g., Hands-On Competency Lab" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Trainer Facilitation &amp; Learner Activity Steps *</label>
+          <textarea name="description" rows="3" required class="w-full border border-slate-300 rounded-lg p-2.5">${escapeHtml(existing?.description || '')}</textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tools, Materials &amp; Offline/Digital Kit</label>
+          <input name="resources" value="${escapeHtml(existing?.resources || '')}" placeholder="e.g., Trainer CBLM, Offline App, Simulation Rig" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+      `;
+      openModal();
+    }
+
+    function deleteActivity(id) {
+      state.activities = state.activities.filter(a => a.id !== id);
+      invalidateQaIfApproved();
+      saveState();
+      renderActivitiesTab();
+      lucide.createIcons();
+      showToast('Deleted activity step.');
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 5: ASSESSMENT ALIGNMENT MATRIX (CRUD)
+    // -------------------------------------------------------------------------
+    function renderAssessmentTab() {
+      const brief = getActiveBrief();
+      const unitOutcomes = state.outcomes.filter(o => o.briefId === brief.id);
+      const unitAssessments = state.assessments.filter(a => a.briefId === brief.id);
+
+      const unmappedOutcomes = unitOutcomes.filter(o => !unitAssessments.some(a => a.outcomeId === o.id));
+      const banner = document.getElementById('alignment-health-banner');
+      if (unitOutcomes.length === 0) {
+        banner.className = 'rounded-xl p-4 border border-slate-200 bg-slate-50 text-slate-700 text-xs';
+        banner.innerHTML = 'Define Learning Outcomes first to verify Backward Design constructive alignment.';
+      } else if (unmappedOutcomes.length === 0) {
+        banner.className = 'rounded-xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs flex items-center justify-between';
+        banner.innerHTML = `<div class="flex items-center gap-2 font-semibold"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> 100% Constructive Alignment Achieved — All ${unitOutcomes.length} Learning Outcomes have mapped competency assessments.</div>`;
+      } else {
+        banner.className = 'rounded-xl p-4 border border-amber-200 bg-amber-50 text-amber-900 text-xs flex items-center justify-between';
+        banner.innerHTML = `<div class="flex items-center gap-2 font-semibold"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i> Alignment Gap: ${unmappedOutcomes.map(u => u.code).join(', ')} lack(s) a mapped assessment instrument.</div>`;
+      }
+
+      const tbody = document.getElementById('assessment-matrix-tbody');
+      if (unitAssessments.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">No assessment mappings created yet. Click <strong>Add Assessment Mapping</strong>.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = unitAssessments.map(asmt => {
+        const lo = state.outcomes.find(o => o.id === asmt.outcomeId);
+        const act = state.activities.find(a => a.id === asmt.activityId);
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4 align-top">
+              <span class="font-mono font-bold text-xs px-2 py-0.5 rounded bg-brand-50 text-brand-700">${escapeHtml(lo?.code || 'N/A')}</span>
+              <div class="text-[11px] text-slate-500 mt-1 line-clamp-2 max-w-[180px]">${escapeHtml(lo?.statement || '')}</div>
+            </td>
+            <td class="py-3.5 px-4 align-top text-xs text-slate-700">
+              ${act ? `<span class="font-semibold">#${act.sequence}</span> ${escapeHtml(act.title)}` : '<span class="text-slate-400">General Unit</span>'}
+            </td>
+            <td class="py-3.5 px-4 align-top font-semibold text-xs text-slate-900">${escapeHtml(asmt.method)}</td>
+            <td class="py-3.5 px-4 align-top text-xs text-slate-600">${escapeHtml(asmt.evidence)}</td>
+            <td class="py-3.5 px-4 align-top text-xs text-slate-600">${escapeHtml(asmt.rubricCriteria)}</td>
+            <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
+              <button onclick="openAssessmentModal('${asmt.id}')" class="p-1.5 text-slate-500 hover:text-brand-600 rounded"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+              <button onclick="deleteAssessment('${asmt.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 rounded"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openAssessmentModal(asmtId = null) {
+      const brief = getActiveBrief();
+      const existing = asmtId ? state.assessments.find(a => a.id === asmtId) : null;
+      const unitOutcomes = state.outcomes.filter(o => o.briefId === brief.id);
+      const unitActivities = state.activities.filter(a => a.briefId === brief.id);
+
+      currentModalContext = { type: 'assessment', id: asmtId };
+      document.getElementById('modal-title').textContent = existing ? 'Edit Assessment Alignment Row' : 'Add Assessment Alignment Mapping';
+      document.getElementById('modal-fields').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Target Learning Outcome *</label>
+            <select name="outcomeId" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              ${unitOutcomes.length === 0 ? '<option value="">Create a Learning Outcome first</option>' : ''}
+              ${unitOutcomes.map(o => `<option value="${o.id}" ${existing?.outcomeId === o.id ? 'selected' : ''}>${escapeHtml(o.code)}: ${escapeHtml(o.statement.slice(0, 45))}...</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Linked Learning Activity</label>
+            <select name="activityId" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              <option value="">-- Whole Unit / Capstone --</option>
+              ${unitActivities.map(a => `<option value="${a.id}" ${existing?.activityId === a.id ? 'selected' : ''}>#${a.sequence} ${escapeHtml(a.title)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">TESDA Competency Assessment Method *</label>
+          <select name="method" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            ${state.config.assessmentMethods.map(m => `<option value="${escapeHtml(m)}" ${existing?.method === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Observable Evidence / Candidate Deliverable *</label>
+          <input name="evidence" required value="${escapeHtml(existing?.evidence || '')}" placeholder="e.g., Completed commissioning report + live test demonstration" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Competency Standard / Rubric Threshold *</label>
+          <textarea name="rubricCriteria" rows="2" required placeholder="e.g., 100% pass on critical safety checks; zero polarity or insulation faults" class="w-full border border-slate-300 rounded-lg p-2.5">${escapeHtml(existing?.rubricCriteria || '')}</textarea>
+        </div>
+      `;
+      openModal();
+    }
+
+    function deleteAssessment(id) {
+      state.assessments = state.assessments.filter(a => a.id !== id);
+      invalidateQaIfApproved();
+      saveState();
+      renderAll();
+      showToast('Deleted assessment alignment entry.');
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 6: AI EVALUATION + MANDATORY HUMAN QA GATE
+    // -------------------------------------------------------------------------
+    async function runAiEvaluation() {
+      const brief = getActiveBrief();
+      const apiKey = document.getElementById('gemini-api-key-input').value.trim();
+      const btn = document.getElementById('run-ai-btn');
+      const outputEl = document.getElementById('ai-evaluation-output');
+
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Evaluating...`;
+      lucide.createIcons();
+
+      const unitOutcomes = state.outcomes.filter(o => o.briefId === brief.id);
+      const unitActivities = state.activities.filter(a => a.briefId === brief.id);
+      const unitAssessments = state.assessments.filter(a => a.briefId === brief.id);
+      const unitStoryboards = state.storyboards.filter(s => s.briefId === brief.id);
+
+      let report = null;
+
+      if (apiKey) {
+        try {
+          const prompt = `You are a TVET Curriculum Quality Assurance Specialist (TESDA TM Level II & Backward Design). Evaluate this redesigned unit of competency and return strictly JSON with keys: overallScore (0-100), alignmentRating (string), strengths (array of 3 strings), gaps (array of 2 strings), recommendations (array of 3 strings).
+          Unit: ${brief.code} - ${brief.title}
+          Problem: ${brief.problemStatement}
+          Learners: ${brief.targetLearners}
+          Outcomes: ${JSON.stringify(unitOutcomes)}
+          Activities: ${JSON.stringify(unitActivities)}
+          Assessments: ${JSON.stringify(unitAssessments)}`;
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          });
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) {
+            const parsed = JSON.parse(text);
+            report = {
+              mode: 'Google Gemini Live AI Critique',
+              timestamp: new Date().toLocaleString(),
+              ...parsed
+            };
+          }
+        } catch (e) {
+          showToast('Gemini API call failed; falling back to local TVET Rubric Engine.', 'warning');
+        }
+      }
+
+      if (!report) {
+        const unmappedLOs = unitOutcomes.filter(o => !unitAssessments.some(a => a.outcomeId === o.id));
+        const hasOfflineOrFlexible = unitActivities.some(a => /offline|ar|mobile|simulation|distance/i.test(a.modality + ' ' + a.description));
+        const hasSafetyCriteria = unitOutcomes.some(o => /safety|ppe|lockout|standard|iec|pec/i.test(o.performanceCriteria));
+        const totalHours = unitActivities.reduce((s, a) => s + (parseFloat(a.durationHours) || 0), 0);
+
+        let calcScore = 30;
+        if (unitOutcomes.length >= 2) calcScore += 20;
+        else if (unitOutcomes.length === 1) calcScore += 10;
+        if (unitOutcomes.length > 0 && unmappedLOs.length === 0) calcScore += 20;
+        if (hasOfflineOrFlexible) calcScore += 15;
+        if (hasSafetyCriteria) calcScore += 10;
+        if (unitStoryboards.length >= 2) calcScore += 5;
+
+        report = {
+          mode: 'Deterministic TVET Backward Design & TM II Rubric Engine',
+          timestamp: new Date().toLocaleString(),
+          overallScore: Math.min(100, calcScore),
+          alignmentRating: unitOutcomes.length > 0 && unmappedLOs.length === 0 ? 'Strong Constructive Alignment' : 'Partial Alignment — Action Needed',
+          strengths: [
+            `Backward Design linkage verified across ${unitOutcomes.length} Learning Outcome(s) and ${unitAssessments.length} Assessment instrument(s).`,
+            hasOfflineOrFlexible
+              ? 'Flexible delivery model directly addresses learner accessibility constraints via offline/simulation modalities.'
+              : 'Structured instructional sequence defined with nominal training duration (' + totalHours + ' hours).',
+            `TESDA TM Level II facilitation competencies mapped across ${unitActivities.length} instructional step(s).`
+          ],
+          gaps: [
+            unmappedLOs.length > 0
+              ? `Unmapped Learning Outcomes detected: ${unmappedLOs.map(u => u.code).join(', ')} require assessment instruments.`
+              : unitOutcomes.length === 0
+              ? 'No Learning Outcomes have been created yet in Backward Design Stage 1.'
+              : 'Ensure formative self-check quizzes are embedded during asynchronous/offline study phases.',
+            hasSafetyCriteria
+              ? 'Verify explicit critical-fail safety thresholds are highlighted in candidate observation checklists.'
+              : 'Add explicit Occupational Health & Safety (OHS) performance criteria into Learning Outcomes.'
+          ],
+          recommendations: [
+            'Conduct a 15-minute peer moderation check on the practical demonstration observation checklist before pilot rollout.',
+            'Include remediation pathways for candidates who do not meet critical safety criteria on first attempt.',
+            'Complete all 6 Human QA verification checkboxes to authorize the final Redesigned Unit of Competency Blueprint.'
+          ]
+        };
+      }
+
+      brief.aiReport = report;
+      saveState();
+      renderQaTab();
+
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i> Run AI Evaluation`;
+      lucide.createIcons();
+      showToast('AI Curriculum Evaluation complete. Human QA sign-off required.');
+    }
+
+    function renderQaTab() {
+      const brief = getActiveBrief();
+      const user = getActiveUser();
+      const outputEl = document.getElementById('ai-evaluation-output');
+
+      if (brief.aiReport) {
+        const r = brief.aiReport;
+        outputEl.innerHTML = `
+          <div class="border border-indigo-200 bg-indigo-50/40 rounded-xl p-4 space-y-4">
+            <div class="flex items-center justify-between border-b border-indigo-100 pb-3">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">${escapeHtml(r.mode)}</div>
+                <div class="text-xs text-slate-500">Evaluated: ${escapeHtml(r.timestamp)}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl font-extrabold text-indigo-700">${r.overallScore}<span class="text-xs font-normal text-slate-500">/100</span></div>
+                <div class="text-[11px] font-semibold text-slate-700">${escapeHtml(r.alignmentRating)}</div>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <div class="font-bold text-emerald-800">Pedagogical Strengths:</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                ${r.strengths.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <div class="font-bold text-amber-800">Detected Gaps &amp; Risks:</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                ${r.gaps.map(g => `<li>${escapeHtml(g)}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <div class="font-bold text-indigo-900">Actionable Recommendations:</div>
+              <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                ${r.recommendations.map(rec => `<li>${escapeHtml(rec)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        `;
+      } else {
+        outputEl.innerHTML = `
+          <div class="text-center py-8 px-4 border border-dashed border-slate-200 rounded-xl text-slate-400 text-xs">
+            Click <strong>Run AI Evaluation</strong> to audit your Learning Outcomes, Activity Flow, and Assessment Matrix.
+          </div>
+        `;
+      }
+
+      const checklistContainer = document.getElementById('qa-checklist-container');
+      const isApproved = brief.qa.status === 'APPROVED';
+
+      checklistContainer.innerHTML = brief.qa.checklist.map((item, idx) => `
+        <label class="flex items-start gap-2.5 p-2.5 rounded-lg border ${item.checked ? 'bg-teal-50/50 border-teal-200' : 'bg-slate-50 border-slate-200'} cursor-pointer text-xs">
+          <input type="checkbox" ${item.checked ? 'checked' : ''} ${isApproved ? 'disabled' : ''}
+                 onchange="toggleQaCheckbox(${idx}, this.checked)"
+                 class="mt-0.5 rounded text-teal-600 focus:ring-teal-500" />
+          <span class="text-slate-700 leading-snug">${escapeHtml(item.label)}</span>
+        </label>
+      `).join('');
+
+      const notesEl = document.getElementById('qa-reviewer-notes');
+      notesEl.value = brief.qa.reviewerNotes || '';
+      notesEl.disabled = isApproved;
+
+      document.getElementById('qa-signatory-name').value = isApproved ? brief.qa.approvedBy : user.name;
+      document.getElementById('qa-signatory-role').value = isApproved ? brief.qa.approvedRole : `${user.role} ${user.canApproveQa ? '(Authorized Signatory)' : '(No QA Sign-Off Authority)'}`;
+
+      const badge = document.getElementById('qa-gate-status-badge');
+      const finalizeBtn = document.getElementById('finalize-qa-btn');
+      const revokeBtn = document.getElementById('revoke-qa-btn');
+
+      if (isApproved) {
+        badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        badge.textContent = 'HUMAN QA APPROVED';
+        finalizeBtn.classList.add('hidden');
+        revokeBtn.classList.remove('hidden');
+      } else {
+        badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+        badge.textContent = 'PENDING HUMAN QA';
+        finalizeBtn.classList.remove('hidden');
+        revokeBtn.classList.add('hidden');
+      }
+    }
+
+    function toggleQaCheckbox(index, checked) {
+      const brief = getActiveBrief();
+      brief.qa.checklist[index].checked = checked;
+      saveState();
+    }
+
+    function finalizeHumanQa() {
+      const brief = getActiveBrief();
+      const user = getActiveUser();
+
+      if (!user.canApproveQa) {
+        showToast(`Role "${user.role}" lacks QA Sign-Off Authority. Switch to a Lead QA Assessor or System Admin in the top bar.`, 'error');
+        return;
+      }
+
+      const allChecked = brief.qa.checklist.every(c => c.checked);
+      if (!allChecked) {
+        showToast('All 6 Human QA verification checks must be completed before sign-off.', 'error');
+        return;
+      }
+
+      const notes = document.getElementById('qa-reviewer-notes').value.trim();
+      if (!notes) {
+        showToast('Please enter Human QA Reviewer Remarks before finalizing.', 'error');
+        return;
+      }
+
+      brief.qa.reviewerNotes = notes;
+      brief.qa.status = 'APPROVED';
+      brief.qa.approvedBy = user.name;
+      brief.qa.approvedRole = user.role;
+      brief.qa.approvedAt = new Date().toLocaleString();
+
+      saveState();
+      renderAll();
+      showToast('Blueprint officially approved & certified by Human QA!');
+    }
+
+    function revokeHumanQa() {
+      const brief = getActiveBrief();
+      brief.qa.status = 'PENDING';
+      brief.qa.approvedAt = '';
+      saveState();
+      renderAll();
+      showToast('Blueprint reopened for curriculum revisions.');
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 7: BLUEPRINT PREVIEW & EXPORTS (.PDF, .DOC, .XLSX, PRINT)
+    // -------------------------------------------------------------------------
+    function renderBlueprint() {
+      const brief = getActiveBrief();
+      const unitOutcomes = state.outcomes.filter(o => o.briefId === brief.id);
+      const unitActivities = state.activities.filter(a => a.briefId === brief.id).sort((a, b) => a.sequence - b.sequence);
+      const unitAssessments = state.assessments.filter(a => a.briefId === brief.id);
+      const unitStoryboards = state.storyboards.filter(s => s.briefId === brief.id);
+
+      document.getElementById('bp-unit-title').textContent = brief.title;
+      document.getElementById('bp-unit-code').textContent = `Unit Code: ${brief.code} | Source Brief: ${brief.sourceFileName || 'Manual Entry'}`;
+
+      const stamp = document.getElementById('bp-qa-stamp');
+      if (brief.qa.status === 'APPROVED') {
+        stamp.className = 'shrink-0 border-2 border-emerald-600 bg-emerald-50 text-emerald-900 px-4 py-2.5 rounded-lg text-right';
+        stamp.innerHTML = `
+          <div class="text-[10px] font-bold uppercase tracking-wider">Quality Assurance Status</div>
+          <div class="text-sm font-extrabold">CERTIFIED — HUMAN QA APPROVED</div>
+          <div class="text-[11px] mt-0.5">Signed by ${escapeHtml(brief.qa.approvedBy)} (${escapeHtml(brief.qa.approvedAt)})</div>
+        `;
+      } else {
+        stamp.className = 'shrink-0 border-2 border-amber-500 bg-amber-50 text-amber-900 px-4 py-2.5 rounded-lg text-right';
+        stamp.innerHTML = `
+          <div class="text-[10px] font-bold uppercase tracking-wider">Quality Assurance Status</div>
+          <div class="text-sm font-extrabold">DRAFT — PENDING HUMAN QA</div>
+          <div class="text-[11px] mt-0.5">Requires Lead Assessor sign-off</div>
+        `;
+      }
+
+      document.getElementById('bp-problem').textContent = brief.problemStatement;
+      document.getElementById('bp-learners').textContent = brief.targetLearners;
+      document.getElementById('bp-innovation').textContent = brief.innovationModel;
+      document.getElementById('bp-measurable').textContent = brief.measurableOutcomes;
+
+      document.getElementById('bp-outcomes-table-wrap').innerHTML = `
+        <table class="w-full text-left border border-slate-300 text-xs">
+          <thead class="bg-slate-800 text-white">
+            <tr>
+              <th class="p-2.5 border border-slate-300 w-20">Code</th>
+              <th class="p-2.5 border border-slate-300">Learning Outcome Statement</th>
+              <th class="p-2.5 border border-slate-300">Performance Criteria &amp; Safety Standards</th>
+              <th class="p-2.5 border border-slate-300 w-32">TR Reference</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${unitOutcomes.length === 0 ? '<tr><td colspan="4" class="p-3 text-slate-400">No learning outcomes defined.</td></tr>' : ''}
+            ${unitOutcomes.map(o => `
+              <tr>
+                <td class="p-2.5 border border-slate-300 font-bold">${escapeHtml(o.code)}</td>
+                <td class="p-2.5 border border-slate-300 font-semibold">${escapeHtml(o.statement)}</td>
+                <td class="p-2.5 border border-slate-300">${escapeHtml(o.performanceCriteria)}</td>
+                <td class="p-2.5 border border-slate-300">${escapeHtml(o.trReference)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('bp-activities-table-wrap').innerHTML = `
+        <table class="w-full text-left border border-slate-300 text-xs">
+          <thead class="bg-slate-800 text-white">
+            <tr>
+              <th class="p-2.5 border border-slate-300 w-12">#</th>
+              <th class="p-2.5 border border-slate-300">Learning Activity &amp; Facilitation Flow</th>
+              <th class="p-2.5 border border-slate-300 w-40">Delivery Modality</th>
+              <th class="p-2.5 border border-slate-300 w-36">TM Level II Tag</th>
+              <th class="p-2.5 border border-slate-300 w-20">Hours</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${unitActivities.length === 0 ? '<tr><td colspan="5" class="p-3 text-slate-400">No activity steps defined.</td></tr>' : ''}
+            ${unitActivities.map(a => `
+              <tr>
+                <td class="p-2.5 border border-slate-300 font-bold text-center">${a.sequence}</td>
+                <td class="p-2.5 border border-slate-300">
+                  <div class="font-bold">${escapeHtml(a.title)}</div>
+                  <div class="text-slate-600 mt-0.5">${escapeHtml(a.description)}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Resources: ${escapeHtml(a.resources)}</div>
+                </td>
+                <td class="p-2.5 border border-slate-300">${escapeHtml(a.modality)}</td>
+                <td class="p-2.5 border border-slate-300">${escapeHtml(a.tm2Competency)}</td>
+                <td class="p-2.5 border border-slate-300 text-center font-mono">${a.durationHours}h</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('bp-assessment-table-wrap').innerHTML = `
+        <table class="w-full text-left border border-slate-300 text-xs">
+          <thead class="bg-slate-800 text-white">
+            <tr>
+              <th class="p-2.5 border border-slate-300 w-24">Target LO</th>
+              <th class="p-2.5 border border-slate-300">Assessment Method</th>
+              <th class="p-2.5 border border-slate-300">Evidence / Candidate Deliverable</th>
+              <th class="p-2.5 border border-slate-300">Competency Rubric / Threshold</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${unitAssessments.length === 0 ? '<tr><td colspan="4" class="p-3 text-slate-400">No assessments mapped.</td></tr>' : ''}
+            ${unitAssessments.map(asmt => {
+              const lo = state.outcomes.find(o => o.id === asmt.outcomeId);
+              return `
+                <tr>
+                  <td class="p-2.5 border border-slate-300 font-bold">${escapeHtml(lo?.code || 'N/A')}</td>
+                  <td class="p-2.5 border border-slate-300 font-semibold">${escapeHtml(asmt.method)}</td>
+                  <td class="p-2.5 border border-slate-300">${escapeHtml(asmt.evidence)}</td>
+                  <td class="p-2.5 border border-slate-300">${escapeHtml(asmt.rubricCriteria)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('bp-storyboard-wrap').innerHTML = unitStoryboards.length === 0
+        ? '<p class="text-slate-400">No storyboard scenes recorded.</p>'
+        : unitStoryboards.map(s => `
+            <div class="p-3 border border-slate-300 rounded-lg">
+              <div class="text-[10px] font-bold uppercase text-brand-700">${escapeHtml(s.phase)} (${escapeHtml(s.duration)})</div>
+              <div class="font-bold text-slate-900 mt-0.5">${escapeHtml(s.title)}</div>
+              <p class="text-slate-600 mt-1">${escapeHtml(s.sceneDescription)}</p>
+            </div>
+          `).join('');
+
+      document.getElementById('bp-ai-summary').textContent = brief.aiReport
+        ? `Score: ${brief.aiReport.overallScore}/100 (${brief.aiReport.alignmentRating}) — Evaluated via ${brief.aiReport.mode} on ${brief.aiReport.timestamp}.`
+        : 'AI diagnostic evaluation not yet executed.';
+
+      document.getElementById('bp-human-signoff-details').textContent = brief.qa.status === 'APPROVED'
+        ? `Verified & Signed Off by ${brief.qa.approvedBy} (${brief.qa.approvedRole}) on ${brief.qa.approvedAt}. Remarks: "${brief.qa.reviewerNotes}"`
+        : `Pending Human QA verification. Reviewer notes: ${brief.qa.reviewerNotes || 'None recorded yet.'}`;
+    }
+
+    function downloadBlueprintPdf() {
+      renderBlueprint();
+      const brief = getActiveBrief();
+      const element = document.getElementById('printable-blueprint-area');
+      const opt = {
+        margin: 10,
+        filename: `${brief.code}_Redesigned_Unit_Blueprint.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      showToast('Generating PDF Blueprint...');
+      html2pdf().set(opt).from(element).save();
+    }
+
+    function downloadBlueprintDoc() {
+      renderBlueprint();
+      const brief = getActiveBrief();
+      const content = document.getElementById('printable-blueprint-area').innerHTML;
+      const htmlDoc = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>${escapeHtml(brief.title)}</title>
+        <style>
+          body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; color: #111827; }
+          table { border-collapse: collapse; width: 100%; margin-bottom: 14pt; }
+          th, td { border: 1px solid #9ca3af; padding: 6pt; text-align: left; }
+          th { background-color: #1e293b; color: #ffffff; }
+          h1 { font-size: 18pt; color: #0f172a; }
+          h2 { font-size: 13pt; background: #f1f5f9; padding: 4pt 8pt; border-left: 4pt solid #1d4ed8; }
+        </style>
+        </head><body>${content}</body></html>`;
+      const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword' });
+      triggerDownload(blob, `${brief.code}_Redesigned_Unit_Blueprint.doc`);
+      showToast('Downloaded Word (.doc) Blueprint.');
+    }
+
+    function downloadBlueprintXlsx() {
+      const brief = getActiveBrief();
+      const unitOutcomes = state.outcomes.filter(o => o.briefId === brief.id);
+      const unitActivities = state.activities.filter(a => a.briefId === brief.id).sort((a, b) => a.sequence - b.sequence);
+      const unitAssessments = state.assessments.filter(a => a.briefId === brief.id);
+
+      const wb = XLSX.utils.book_new();
+
+      const overviewRows = [
+        ['TVET REDESIGNED UNIT OF COMPETENCY BLUEPRINT'],
+        ['Unit Code', brief.code],
+        ['Unit Title', brief.title],
+        ['QA Status', brief.qa.status],
+        ['Approved By', brief.qa.approvedBy || 'Pending Human QA'],
+        ['Approved Timestamp', brief.qa.approvedAt || 'N/A'],
+        ['Core Problem Statement', brief.problemStatement],
+        ['Target Learners', brief.targetLearners],
+        ['Industry Drivers', brief.industryDrivers],
+        ['Proposed Innovation Model', brief.innovationModel],
+        ['Measurable Outcomes', brief.measurableOutcomes]
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(overviewRows), 'Unit Overview');
+
+      const loRows = [
+        ['LO Code', 'Bloom Level', 'Learning Outcome Statement', 'Performance Criteria', 'TESDA TR Reference'],
+        ...unitOutcomes.map(o => [o.code, o.bloomLevel, o.statement, o.performanceCriteria, o.trReference])
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(loRows), 'Learning Outcomes');
+
+      const actRows = [
+        ['Sequence', 'Target LO', 'Activity Title', 'Delivery Modality', 'TESDA TM Level II Tag', 'Duration (Hours)', 'Description', 'Resources'],
+        ...unitActivities.map(a => {
+          const lo = state.outcomes.find(o => o.id === a.outcomeId);
+          return [a.sequence, lo?.code || 'All', a.title, a.modality, a.tm2Competency, a.durationHours, a.description, a.resources];
+        })
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(actRows), 'Activity Flow');
+
+      const asmtRows = [
+        ['Target LO', 'Aligned Activity', 'Assessment Method', 'Evidence / Deliverable', 'Competency Rubric'],
+        ...unitAssessments.map(asmt => {
+          const lo = state.outcomes.find(o => o.id === asmt.outcomeId);
+          const act = state.activities.find(a => a.id === asmt.activityId);
+          return [lo?.code || 'N/A', act ? `#${act.sequence} ${act.title}` : 'Whole Unit', asmt.method, asmt.evidence, asmt.rubricCriteria];
+        })
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(asmtRows), 'Assessment Matrix');
+
+      XLSX.writeFile(wb, `${brief.code}_Redesigned_Unit_Blueprint.xlsx`);
+      showToast('Downloaded Excel (.xlsx) Blueprint workbook.');
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 8: USER MANAGEMENT (CRUD)
+    // -------------------------------------------------------------------------
+    function renderUsersTab() {
+      const tbody = document.getElementById('users-table-tbody');
+      tbody.innerHTML = state.users.map(u => {
+        const team = state.teams.find(t => t.id === u.teamId);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-900">${escapeHtml(u.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(u.email)}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${u.role === 'Lead QA Assessor' || u.role === 'System Admin' ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-700'}">${escapeHtml(u.role)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">${escapeHtml(team?.name || 'Unassigned')}</td>
+            <td class="py-3.5 px-4">
+              ${u.canApproveQa
+                ? '<span class="text-xs font-bold text-emerald-700 flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Authorized</span>'
+                : '<span class="text-xs text-slate-400">Contributor Only</span>'}
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <button onclick="openUserModal('${u.id}')" class="p-1.5 text-slate-500 hover:text-brand-600 rounded"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+              ${state.users.length > 1 ? `<button onclick="deleteUser('${u.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 rounded"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openUserModal(userId = null) {
+      const existing = userId ? state.users.find(u => u.id === userId) : null;
+      currentModalContext = { type: 'user', id: userId };
+      document.getElementById('modal-title').textContent = existing ? 'Edit Workshop User' : 'Add Workshop Participant / Assessor';
+      document.getElementById('modal-fields').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Full Name &amp; Title *</label>
+            <input name="name" required value="${escapeHtml(existing?.name || '')}" placeholder="e.g., Trainer Maria Santos" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Email Address *</label>
+            <input type="email" name="email" required value="${escapeHtml(existing?.email || '')}" placeholder="maria@tvet.edu" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Workshop Role *</label>
+            <select name="role" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              ${['Participant', 'Breakout Lead', 'Lead QA Assessor', 'System Admin'].map(r =>
+                `<option value="${r}" ${existing?.role === r ? 'selected' : ''}>${r}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Assigned Breakout Team</label>
+            <select name="teamId" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+              ${state.teams.map(t => `<option value="${t.id}" ${existing?.teamId === t.id ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 pt-2 cursor-pointer">
+          <input type="checkbox" name="canApproveQa" ${existing?.canApproveQa ? 'checked' : ''} class="rounded text-brand-600" />
+          <span class="font-semibold text-slate-700">Grant Human QA Finalization &amp; Sign-Off Authority</span>
+        </label>
+      `;
+      openModal();
+    }
+
+    function deleteUser(id) {
+      if (state.users.length <= 1) return;
+      state.users = state.users.filter(u => u.id !== id);
+      if (state.activeUserId === id) state.activeUserId = state.users[0].id;
+      saveState();
+      renderAll();
+      showToast('Removed user.');
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 9: SYSTEM ADMIN & GITHUB PAGES EXPORT
+    // -------------------------------------------------------------------------
+    function renderAdminTab() {
+      document.getElementById('admin-modalities-list').innerHTML = state.config.modalities.map((m, idx) => `
+        <span class="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-800 px-3 py-1.5 rounded-full border border-slate-200">
+          ${escapeHtml(m)}
+          <button onclick="removeConfigItem('modalities', ${idx})" class="text-slate-400 hover:text-rose-600 font-bold">&times;</button>
+        </span>
+      `).join('');
+
+      document.getElementById('admin-methods-list').innerHTML = state.config.assessmentMethods.map((m, idx) => `
+        <span class="inline-flex items-center gap-1.5 text-xs bg-slate-100 text-slate-800 px-3 py-1.5 rounded-full border border-slate-200">
+          ${escapeHtml(m)}
+          <button onclick="removeConfigItem('assessmentMethods', ${idx})" class="text-slate-400 hover:text-rose-600 font-bold">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function addConfigItem(key, inputId) {
+      const input = document.getElementById(inputId);
+      const val = input.value.trim();
+      if (!val) return;
+      state.config[key].push(val);
+      input.value = '';
+      saveState();
+      renderAdminTab();
+      showToast('Added vocabulary option.');
+    }
+
+    function removeConfigItem(key, index) {
+      if (state.config[key].length <= 1) return;
+      state.config[key].splice(index, 1);
+      saveState();
+      renderAdminTab();
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, `Redesign_UoC_Workspace_Backup_${new Date().toISOString().slice(0, 10)}.json`);
+      showToast('Exported JSON workspace backup.');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.briefs || !parsed.outcomes) throw new Error('Invalid backup structure');
+          state = parsed;
+          saveState();
+          renderAll();
+          showToast('Restored workspace from JSON backup.');
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      if (!confirm('Reset all workshop data to a clean slate? This clears LocalStorage.')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = getInitialCleanState();
+      saveState();
+      renderAll();
+      showToast('Workspace reset to clean slate.');
+    }
+
+    function downloadStandaloneHtml() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      triggerDownload(blob, 'index.html');
+      showToast('Downloaded index.html for GitHub Pages.');
+    }
+
+    function downloadGithubReadme() {
+      const readme = `# Redesign a Unit of Competency — TVET Curriculum Innovation Studio
+
+A client-side, GitHub-Pages-deployable workshop web application designed for **TVET Curriculum Redesign** grounded in:
+- **Design Thinking** (*Empathize, Define, Ideate, Prototype, Test*)
+- **Backward Design** (*Learning Outcomes -> Assessment Alignment -> Activity Flow*)
+- **TESDA Training Regulations (TR) & Trainers Methodology (TM) Level II**
+
+## Key Features
+1. **PDF Ingestion Gate (\`PDF.js\`)**: Starts by uploading a One-Page Program Problem Statement PDF to initialize the unit redesign workspace.
+2. **Complete CRUD Across All Panels**: Create, Read, Update, and Delete Problem Briefs, Learner Personas, Breakout Teams, Storyboard Cards, Learning Outcomes, Activity Steps, Assessment Mappings, Users, and Admin Vocabularies.
+3. **AI Co-Evaluator + Mandatory Human QA Sign-Off**: Includes an offline deterministic TVET Rubric Engine plus optional Google Gemini API integration, gated by a 6-point Lead QA Assessor verification checklist.
+4. **Local Device Persistence**: Zero backend required—all data auto-saves to \`localStorage\` with JSON backup/restore.
+5. **Multi-Format Blueprint Export**: Print or export the **Redesigned Unit of Competency Blueprint** to \`.pdf\`, \`.doc\`, and \`.xlsx\`.
+
+## Deploying on GitHub Pages
+1. Create a new GitHub repository and upload \`index.html\` and \`README.md\`.
+2. Navigate to **Settings -> Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch** -> \`main\` / \`/(root)\` and click **Save**.
+`;
+      const blob = new Blob([readme], { type: 'text/markdown' });
+      triggerDownload(blob, 'README.md');
+      showToast('Downloaded README.md for GitHub repository.');
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // UNIVERSAL MODAL HANDLER
+    // =========================================================================
+    function openModal() {
+      const modal = document.getElementById('crud-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('crud-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      currentModalContext = null;
+    }
+
+    function handleModalSubmit(event) {
+      event.preventDefault();
+      const formData = new FormData(event.target);
+      const data = Object.fromEntries(formData.entries());
+      const brief = getActiveBrief();
+
+      if (!currentModalContext) return;
+
+      switch (currentModalContext.type) {
+        case 'brief': {
+          if (currentModalContext.id) {
+            const target = state.briefs.find(b => b.id === currentModalContext.id);
+            Object.assign(target, data);
+            invalidateQaIfApproved();
+            showToast('Updated Problem Statement Brief.');
+          } else {
+            const newId = 'brief-' + Date.now();
+            state.briefs.unshift({
+              id: newId,
+              ...data,
+              sourceFileName: 'Manual Entry',
+              rawPdfText: 'Created directly in Redesign Studio.',
+              persona: { name: 'Target TVET Trainee', pains: 'Requires flexible access', context: 'Workshop & field context' },
+              qa: {
+                status: 'PENDING',
+                checklist: getInitialCleanState().briefs[0].qa.checklist,
+                reviewerNotes: '',
+                approvedBy: '',
+                approvedRole: '',
+                approvedAt: ''
+              },
+              aiReport: null
+            });
+            state.activeBriefId = newId;
+            showToast('Created new Unit Brief.');
+          }
+          break;
+        }
+
+        case 'persona': {
+          brief.persona = { name: data.name, pains: data.pains, context: data.context };
+          showToast('Updated Learner Empathy Persona.');
+          break;
+        }
+
+        case 'storyboard': {
+          if (currentModalContext.id) {
+            const card = state.storyboards.find(s => s.id === currentModalContext.id);
+            Object.assign(card, data);
+            showToast('Updated storyboard scene.');
+          } else {
+            state.storyboards.push({
+              id: 'sb-' + Date.now(),
+              briefId: brief.id,
+              ...data
+            });
+            showToast('Added storyboard scene.');
+          }
+          invalidateQaIfApproved();
+          break;
+        }
+
+        case 'team-create': {
+          const colors = ['bg-teal-600', 'bg-brand-600', 'bg-indigo-600', 'bg-amber-600', 'bg-emerald-600'];
+          state.teams.push({
+            id: 'team-' + Date.now(),
+            name: data.name,
+            focus: data.focus,
+            color: colors[state.teams.length % colors.length]
+          });
+          showToast('Added new breakout team.');
+          break;
+        }
+
+        case 'outcome': {
+          if (currentModalContext.id) {
+            const lo = state.outcomes.find(o => o.id === currentModalContext.id);
+            Object.assign(lo, data);
+            showToast('Updated Learning Outcome.');
+          } else {
+            state.outcomes.push({
+              id: 'lo-' + Date.now(),
+              briefId: brief.id,
+              ...data
+            });
+            showToast('Added Learning Outcome.');
+          }
+          invalidateQaIfApproved();
+          break;
+        }
+
+        case 'activity': {
+          data.sequence = parseInt(data.sequence, 10) || 1;
+          data.durationHours = parseFloat(data.durationHours) || 1;
+          if (currentModalContext.id) {
+            const act = state.activities.find(a => a.id === currentModalContext.id);
+            Object.assign(act, data);
+            showToast('Updated activity step.');
+          } else {
+            state.activities.push({
+              id: 'act-' + Date.now(),
+              briefId: brief.id,
+              ...data
+            });
+            showToast('Added activity step.');
+          }
+          invalidateQaIfApproved();
+          break;
+        }
+
+        case 'assessment': {
+          if (currentModalContext.id) {
+            const asmt = state.assessments.find(a => a.id === currentModalContext.id);
+            Object.assign(asmt, data);
+            showToast('Updated assessment alignment.');
+          } else {
+            state.assessments.push({
+              id: 'asmt-' + Date.now(),
+              briefId: brief.id,
+              ...data
+            });
+            showToast('Added assessment mapping.');
+          }
+          invalidateQaIfApproved();
+          break;
+        }
+
+        case 'user': {
+          const canApproveQa = formData.get('canApproveQa') === 'on';
+          if (currentModalContext.id) {
+            const u = state.users.find(usr => usr.id === currentModalContext.id);
+            Object.assign(u, { name: data.name, email: data.email, role: data.role, teamId: data.teamId, canApproveQa });
+            showToast('Updated user profile.');
+          } else {
+            state.users.push({
+              id: 'usr-' + Date.now(),
+              name: data.name,
+              email: data.email,
+              role: data.role,
+              teamId: data.teamId,
+              canApproveQa
+            });
+            showToast('Added new participant/assessor.');
+          }
+          break;
+        }
+      }
+
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      setupDragAndDrop();
+      checkExistingLocalSession();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
